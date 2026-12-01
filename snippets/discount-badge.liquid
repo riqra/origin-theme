@@ -1,0 +1,7 @@
+{%- comment -%}
+  The offer badge. Args: label (the price list's ribbon text; blank falls back
+  to the store-wide ribbon_label setting), class, attrs. The fallback rides in
+  data-fallback-label so variant switching can restore it.
+{%- endcomment -%}
+{%- assign fallback_label = settings.ribbon_label | default: 'OFERTA' -%}
+<span class="bg-[#F43F5E] px-4 py-2 text-xs font-semibold text-white [border-radius:0_0_16px_0] {{ class }}" data-fallback-label="{{ fallback_label | escape }}" {{ attrs }}>{{ label | default: fallback_label | escape }}</span>

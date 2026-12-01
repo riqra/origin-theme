@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "hero-1": {
+      "type": "slideshow",
+      "settings": { "autoplay": true, "interval_ms": 3000 }
+    },
+    "featured-1": {
+      "type": "featured-collection",
+      "settings": { "collection": "__all__" }
+    },
+    "collections-1": {
+      "type": "collection-list",
+      "settings": {}
+    }
+  },
+  "order": ["hero-1", "featured-1", "collections-1"]
+}

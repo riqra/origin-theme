@@ -1,0 +1,16 @@
+{
+  "type": "header",
+  "name": "Encabezado",
+  "sticky": true,
+  "sections": {
+    "announcement-1": {
+      "type": "announcement-bar",
+      "settings": {}
+    },
+    "header-1": {
+      "type": "header",
+      "settings": { "menu": "main-menu" }
+    }
+  },
+  "order": ["announcement-1", "header-1"]
+}

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Design-mode-only stand-in for the collection/search results page: the
+  "Título (0)" heading over sample cards. Presentation content, never merchant
+  data; callers must guard it with request.design_mode.
+  Args: placeholder (data-onboarding-placeholder value), title, hint, show_title.
+{%- endcomment -%}
+<div data-onboarding-placeholder="{{ placeholder }}" class="bg-[#F5F5F5]" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+  {%- if show_title -%}
+    <div class="w-full px-4 pt-6">
+      <h1 class="text-[22px] font-semibold text-[#27272A]">{{ title }} <span class="text-lg font-normal text-[#737373]">(0)</span></h1>
+    </div>
+  {%- endif -%}
+  <section class="w-full px-4 pt-4 pb-16">
+    {%- render 'onboarding-product-cards' -%}
+    <p class="mt-4 text-center text-xs text-[#737373]">{{ hint }}</p>
+  </section>
+</div>

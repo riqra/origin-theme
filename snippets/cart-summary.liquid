@@ -1,0 +1,134 @@
+{%- comment -%}
+  Cart totals and the checkout gate, shared by the cart page and the docked
+  cart. Args: show_discount_code, compact (the docked cart, where "Seguir
+  comprando" has nowhere to go back to).
+{%- endcomment -%}
+{%- if show_discount_code -%}
+  <div class="mb-5 border-b border-[#E5E5E5] pb-5">
+    <form data-code-form class="flex gap-2">
+      <input name="code" data-code-input placeholder="Código de descuento" class="min-w-0 flex-1 rounded border border-[#E5E5E5] px-3 py-2 text-sm uppercase outline-none focus:border-(--o-brand-primary)">
+      <button type="submit" class="rounded bg-(--o-brand-primary) px-4 py-2 text-sm font-medium text-(--o-on-primary) disabled:opacity-50">Aplicar</button>
+    </form>
+    <p hidden data-code-error class="mt-2 text-xs text-[#C0392B]"></p>
+
+    {%- assign code_chips = cart.applied_promotions | where: 'code' -%}
+    {%- assign fixable_code_states = 'MINIMUM_NOT_MET,NO_ELIGIBLE_ITEMS,PENDING_SHIPPING,SHIPPING_METHOD_NOT_ELIGIBLE,PENDING_PAYMENT,PAYMENT_METHOD_NOT_ELIGIBLE,SHIPPING_OVER_CAP' | split: ',' -%}
+    {%- if code_chips.size > 0 -%}
+      {%- comment -%} Three passes = tier order (applied → fixable → idle), mirroring the checkout panel. {%- endcomment -%}
+      <ul class="mt-3 flex flex-col gap-2">
+        {%- for promo in code_chips -%}
+          {%- if promo.state == 'APPLIED' -%}{%- render 'cart-code-chip', promo: promo, tier: 'applied' -%}{%- endif -%}
+        {%- endfor -%}
+        {%- for promo in code_chips -%}
+          {%- if fixable_code_states contains promo.state -%}{%- render 'cart-code-chip', promo: promo, tier: 'fixable' -%}{%- endif -%}
+        {%- endfor -%}
+        {%- for promo in code_chips -%}
+          {%- unless promo.state == 'APPLIED' or fixable_code_states contains promo.state -%}{%- render 'cart-code-chip', promo: promo, tier: 'idle' -%}{%- endunless -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{%- if cart.quotation -%}
+  <div data-cart-quotation class="mb-5 border-b border-[#E5E5E5] pb-5">
+    <p class="text-sm font-medium text-[#262626]">Cotización{% if cart.quotation.code %} {{ cart.quotation.code | escape }}{% endif %}</p>
+    {%- if cart.quotation.valid -%}
+      <p class="mt-1 text-xs text-[#525252]">Si cambias productos o cantidades, todo el carrito usará los precios actuales.</p>
+    {%- else -%}
+      <p class="mt-1 text-xs text-[#C0392B]">{{ cart.quotation.message | default: 'Usa los precios actuales para continuar.' | escape }}</p>
+    {%- endif -%}
+    <button type="button" data-use-current-prices class="mt-2 text-xs text-(--o-brand-primary) underline underline-offset-2 disabled:opacity-50">Usar precios actuales</button>
+    <p hidden data-quotation-error role="alert" class="mt-2 text-xs text-[#C0392B]"></p>
+  </div>
+{%- endif -%}
+
+<div class="flex items-center justify-between text-sm text-[#525252]">
+  <span>Subtotal</span>
+  <span class="font-semibold text-[#262626]">{{ cart.total_price | money }}</span>
+</div>
+{%- comment -%}
+  PRODUCT discounts already show on the lines (and are folded into the
+  subtotal); the summary lists only the ORDER / SHIPPING promotions.
+{%- endcomment -%}
+{%- for promo in cart.applied_promotions -%}
+  {%- if promo.state == 'APPLIED' and promo.discountClass != 'PRODUCT' -%}
+    <div class="mt-2 flex items-center justify-between gap-3 text-sm text-[#1E8E3E]">
+      <span class="flex min-w-0 items-center gap-1.5">{% render 'icon-tag' %}<span class="truncate">{{ promo.title | escape }}</span></span>
+      <span class="shrink-0 whitespace-nowrap font-semibold">− {{ promo.amount | money }}</span>
+    </div>
+  {%- endif -%}
+{%- endfor -%}
+{%- if cart.minimum_order -%}
+  <div class="mt-2 flex items-center justify-between text-sm text-[#525252]">
+    <span>Pedido mínimo</span>
+    <span class="font-medium text-[#262626]">{{ cart.minimum_order.amount | money }}</span>
+  </div>
+{%- endif -%}
+<p class="mt-2 text-xs text-[#A3A3A3]">
+  {%- if shop.taxes_included -%}
+    Impuestos incluidos. El envío se calcula al finalizar la compra.
+  {%- else -%}
+    Impuestos y envío se calculan al finalizar la compra.
+  {%- endif -%}
+</p>
+
+{%- comment -%}
+  Stock-flagged lines block checkout (storefront-cart spec §5.3), for
+  two reasons with two different remedies: a short line is fixed by
+  lowering its quantity, a line the buyer's chosen location doesn't
+  sell only by removing it (buyer-selected-locations spec). A line
+  off its order quantity rule (the rule changed after it was added)
+  is fixed by moving its quantity onto the rule. An unavailable line is
+  only fixed by removing it; checkout itself refuses it and sends the
+  buyer straight back here.
+{%- endcomment -%}
+{%- assign has_unavailable = false -%}
+{%- assign has_insufficient_stock = false -%}
+{%- assign has_unsold_at_location = false -%}
+{%- assign has_invalid_quantity = false -%}
+{%- for item in cart.items -%}
+  {%- if item.available == false -%}
+    {%- assign has_unavailable = true -%}
+  {%- elsif item.stock.not_sold_at_location -%}
+    {%- assign has_unsold_at_location = true -%}
+  {%- elsif item.stock.insufficient -%}
+    {%- assign has_insufficient_stock = true -%}
+  {%- elsif item.quantity_rule_valid == false -%}
+    {%- assign has_invalid_quantity = true -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign checkout_blocked = false -%}
+{%- assign checkout_hint = '' -%}
+{%- if cart.quotation and cart.quotation.valid == false -%}
+  {%- assign checkout_blocked = true -%}
+{%- elsif has_unavailable -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = 'Quita los productos no disponibles para continuar.' -%}
+{%- elsif has_unsold_at_location -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = 'Quita los productos que esta ubicación no vende para continuar.' -%}
+{%- elsif has_insufficient_stock -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = 'Ajusta las cantidades sin stock para continuar.' -%}
+{%- elsif has_invalid_quantity -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = 'Ajusta las cantidades marcadas para continuar.' -%}
+{%- endif -%}
+{%- if checkout_blocked -%}
+  <span aria-disabled="true" class="mt-6 flex h-12 w-full cursor-not-allowed items-center justify-center rounded bg-(--o-brand-primary) text-base font-medium text-(--o-on-primary) opacity-50">Finalizar compra</span>
+  {%- if checkout_hint != blank -%}
+    <p class="mt-2 text-center text-xs text-[#C0392B]">{{ checkout_hint }}</p>
+  {%- endif -%}
+{%- elsif cart.minimum_order and cart.minimum_order.met == false -%}
+  <p class="mt-4 rounded bg-[#FDECEA] px-4 py-3 text-sm text-[#C0392B]">El pedido mínimo es {{ cart.minimum_order.amount | money }}. Agrega {{ cart.minimum_order.shortfall | money }} más para continuar.</p>
+  <span aria-disabled="true" class="mt-4 flex h-12 w-full cursor-not-allowed items-center justify-center rounded bg-(--o-brand-primary) text-base font-medium text-(--o-on-primary) opacity-50">Finalizar compra</span>
+{%- else -%}
+  <a href="/checkout" data-cart-checkout class="flex items-center justify-center rounded bg-(--o-brand-primary) text-(--o-on-primary) transition-opacity hover:opacity-90 mt-6 h-12 w-full text-base font-medium">Finalizar compra</a>
+{%- endif -%}
+{%- if cart.can_create_quotation -%}
+  <a href="/checkout/quotation" class="mt-3 flex h-12 w-full items-center justify-center rounded border border-(--o-brand-primary) text-base font-medium text-(--o-brand-primary)">Cotizar</a>
+{%- endif -%}
+{%- unless compact -%}
+  <a href="{{ routes.root_url }}" class="mt-3 block text-center text-sm text-(--o-brand-primary) hover:underline">Seguir comprando</a>
+{%- endunless -%}

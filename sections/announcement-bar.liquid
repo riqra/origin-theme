@@ -1,0 +1,34 @@
+{%- comment -%}
+  The legacy announcement bar: one centered message, optional link, custom
+  fg/bg falling back to the brand secondary pair. Renders nothing without a
+  message.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+-%}
+{%- if s.message != blank -%}
+  {%- capture bar_style -%}{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif); background-color: {{ s.background_color | default: 'var(--o-brand-secondary)' | escape }}; color: {{ s.foreground_color | default: 'var(--o-on-secondary)' | escape }};{%- endcapture -%}
+  {%- if s.link != blank -%}
+    <a href="{{ s.link | escape }}"{% if s.open_in_new_tab %} target="_blank" rel="noopener noreferrer nofollow"{% endif %} class="block w-full px-4 py-2 text-center text-sm font-semibold leading-tight hover:underline" style="{{ bar_style }}">{{ s.message | escape }}</a>
+  {%- else -%}
+    <p class="block w-full px-4 py-2 text-center text-sm font-semibold leading-tight" style="{{ bar_style }}">{{ s.message | escape }}</p>
+  {%- endif -%}
+{%- elsif request.design_mode -%}
+  <p data-onboarding-placeholder="announcement-bar" class="block w-full bg-(--o-brand-secondary) px-4 py-2 text-center text-sm font-semibold leading-tight text-(--o-on-secondary)" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">Agrega un anuncio para tus clientes.</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Barra de anuncios",
+  "presets": [{ "name": "Barra de anuncios" }],
+  "enabled_on": { "groups": ["header"] },
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "message", "label": "Mensaje", "default": "" },
+    { "type": "url", "id": "link", "label": "Enlace" },
+    { "type": "checkbox", "id": "open_in_new_tab", "label": "Abrir en nueva pestaña", "default": false },
+    { "type": "color", "id": "background_color", "label": "Color de fondo", "default": "" },
+    { "type": "color", "id": "foreground_color", "label": "Color del texto", "default": "" }
+  ]
+}
+{% endschema %}

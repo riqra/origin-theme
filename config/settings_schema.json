@@ -1,0 +1,101 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Origin",
+    "theme_author": "Riqra",
+    "color_scheme": "only light"
+  },
+  {
+    "name": "Colores de marca",
+    "settings": [
+      { "type": "color", "id": "brand_primary", "label": "Color primario", "default": "#234E52" },
+      { "type": "color", "id": "brand_secondary", "label": "Color secundario", "default": "#A95036" },
+      { "type": "color", "id": "text_on_primary", "label": "Texto sobre color primario", "default": "#FFFFFF" },
+      { "type": "color", "id": "text_on_secondary", "label": "Texto sobre color secundario", "default": "#FFFFFF" }
+    ]
+  },
+  {
+    "name": "Tipografía",
+    "settings": [
+      { "type": "font_picker", "id": "body_font", "label": "Fuente del cuerpo", "default": "Open Sans" }
+    ]
+  },
+  {
+    "name": "Comercio",
+    "settings": [
+      {
+        "type": "select",
+        "id": "currency_display",
+        "label": "Mostrar moneda como",
+        "default": "symbol",
+        "options": [
+          { "value": "symbol", "label": "Símbolo" },
+          { "value": "code", "label": "Código" }
+        ]
+      },
+      { "type": "text", "id": "ribbon_label", "label": "Texto de la etiqueta de oferta", "default": "OFERTA", "info": "Se muestra sobre los productos cuyo precio de lista es mayor que el precio de venta, si su lista de precios no les da un texto de oferta propio." },
+      {
+        "type": "checkbox",
+        "id": "enable_quick_order",
+        "label": "Habilitar pedido rápido",
+        "default": false,
+        "info": "Permite a los clientes armar su carrito pegando una lista de SKU y cantidad copiada desde Excel."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_notice",
+        "label": "Mostrar aviso al agregar al carrito",
+        "default": true,
+        "info": "Confirma cada producto agregado con un aviso breve y un enlace al carrito."
+      }
+    ]
+  },
+  {
+    "name": "Detalles del producto",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_sku",
+        "label": "Mostrar SKU",
+        "default": false,
+        "info": "En las tarjetas, solo en productos con una única variante. En la página de producto, el de la variante elegida."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_stock",
+        "label": "Mostrar stock disponible",
+        "default": false,
+        "info": "Solo en variantes que controlan inventario. En las tarjetas, solo en productos con una única variante. En una tienda semiabierta, solo lo ven los clientes que iniciaron sesión."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_attributes",
+        "label": "Mostrar atributos",
+        "default": false,
+        "info": "En las tarjetas se muestran solo los valores, en una línea bajo el nombre. En la página de producto, en una tabla de especificaciones."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_tax_label",
+        "label": "Mostrar si el precio incluye impuestos",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Contacto",
+    "settings": [
+      { "type": "text", "id": "contact_email", "label": "Correo de contacto", "default": "" },
+      { "type": "text", "id": "contact_phone", "label": "Teléfono", "default": "" },
+      { "type": "text", "id": "whatsapp_phone", "label": "WhatsApp", "default": "" }
+    ]
+  },
+  {
+    "name": "Redes sociales",
+    "settings": [
+      { "type": "url", "id": "social_facebook", "label": "Facebook", "default": "" },
+      { "type": "url", "id": "social_instagram", "label": "Instagram", "default": "" },
+      { "type": "url", "id": "social_youtube", "label": "YouTube", "default": "" }
+    ]
+  }
+]

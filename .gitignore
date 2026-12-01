@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+
+# Lo que escribe `riqra theme package`.
+*.zip
+
+# Nunca guardes una contraseña de acceso a temas en el repositorio.
+.env
+.env.*

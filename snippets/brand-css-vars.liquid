@@ -1,0 +1,6 @@
+{%- comment -%}
+  The six brand custom properties every origin section sets on its root
+  (legacy: two merchant colors + darken(0.11) derived bands). Emits bare
+  declarations for a style attribute: style="{% render 'brand-css-vars' %}".
+{%- endcomment -%}
+--o-brand-primary: {{ settings.brand_primary | escape }}; --o-brand-primary-dark: {{ settings.brand_primary | color_darken: 11 | escape }}; --o-brand-secondary: {{ settings.brand_secondary | escape }}; --o-brand-secondary-dark: {{ settings.brand_secondary | color_darken: 11 | escape }}; --o-on-primary: {{ settings.text_on_primary | escape }}; --o-on-secondary: {{ settings.text_on_secondary | escape }};

@@ -1,0 +1,86 @@
+{%- comment -%}
+  One cart line, shared by the cart page and the docked cart. Args: item,
+  compact (the 360px docked column).
+{%- endcomment -%}
+<div class="grid grid-cols-[auto_minmax(0,1fr)_auto] {% if compact %}gap-x-3 p-4{% else %}gap-x-4 p-5{% endif %}">
+  <div class="row-span-2 flex {% if compact %}h-16 w-16{% else %}h-24 w-24{% endif %} items-center justify-center overflow-hidden rounded border border-[#E5E5E5] bg-white">
+    {%- if item.image -%}
+      <img src="{{ item.image | escape }}" alt="{{ item.title | escape }}" class="h-full w-full object-contain">
+    {%- endif -%}
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-1">
+    <a href="{{ item.url | escape }}" class="line-clamp-2 font-medium text-[#262626] hover:underline">{{ item.title | escape }}</a>
+    {%- if item.variant_title != blank -%}
+      <span class="text-xs text-[#A3A3A3]">{{ item.variant_title | escape }}</span>
+    {%- endif -%}
+    {%- if item.sku != blank -%}
+      <span class="text-xs text-[#A3A3A3]">{{ item.sku | escape }}</span>
+    {%- endif -%}
+    {%- if item.available -%}
+      <span class="text-sm text-[#525252]">{{ item.price | money }} <span class="text-[#A3A3A3]">c/u</span></span>
+      {%- render 'tax-label', tax: item.tax, class: 'text-xs text-[#A3A3A3]' -%}
+      {%- comment -%}
+        Two independent stock states, and only one is fixable by the
+        buyer: a short line can be stepped down, a line the chosen
+        location doesn't sell cannot.
+      {%- endcomment -%}
+      {%- if item.stock and item.stock.not_sold_at_location -%}
+        <span class="text-sm font-medium text-[#C0392B]">No disponible en esta ubicación</span>
+      {%- elsif item.stock and item.stock.insufficient -%}
+        {%- comment -%} At zero there is nothing to count down to — same rule as the API's own message. {%- endcomment -%}
+        {%- if item.stock.available > 0 -%}
+          <span class="text-sm font-medium text-[#C0392B]">Solo hay {{ item.stock.available }} disponibles</span>
+        {%- else -%}
+          <span class="text-sm font-medium text-[#C0392B]">Agotado</span>
+        {%- endif -%}
+      {%- elsif item.quantity_rule_valid == false -%}
+        <span class="text-sm font-medium text-[#C0392B]">Ajusta la cantidad: mínimo {{ item.quantity_rule.min }}, múltiplos de {{ item.quantity_rule.increment }}{% if item.quantity_rule.max != nil %}, máximo {{ item.quantity_rule.max }}{% endif %}</span>
+      {%- endif -%}
+    {%- else -%}
+      <span class="text-sm font-medium text-[#C0392B]">No disponible</span>
+    {%- endif -%}
+    {%- for discount in item.discounts -%}
+      <span class="flex items-center gap-1 text-xs text-[#1E8E3E]">{% render 'icon-tag' %}{{ discount.title | escape }} · − {{ discount.amount | money }}</span>
+    {%- endfor -%}
+  </div>
+
+  <div class="text-right text-base font-semibold text-[#262626]">
+    {%- if item.available -%}
+      {%- if item.final_line_price < item.line_price -%}
+        <div class="flex flex-col items-end">
+          <span class="text-xs font-normal text-[#A3A3A3] line-through">{{ item.line_price | money }}</span>
+          <span>{{ item.final_line_price | money }}</span>
+        </div>
+      {%- else -%}
+        {{ item.line_price | money }}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  <div class="col-span-2 col-start-2 mt-3 flex flex-wrap items-center gap-4">
+    {%- if item.available -%}
+      {%- comment -%}
+        Cap the stepper at the coarse stock and at the variant's
+        order maximum (on its increment grid) so a buyer can never
+        push a line past either.
+      {%- endcomment -%}
+      {%- assign at_stock_limit = false -%}
+      {%- if item.stock != nil and item.quantity >= item.stock.available -%}
+        {%- assign at_stock_limit = true -%}
+      {%- endif -%}
+      {%- if item.quantity_rule.max != nil -%}
+        {%- assign rule_ceiling = item.quantity_rule.max | times: 1.0 | divided_by: item.quantity_rule.increment | floor | times: item.quantity_rule.increment -%}
+        {%- if item.quantity >= rule_ceiling -%}
+          {%- assign at_stock_limit = true -%}
+        {%- endif -%}
+      {%- endif -%}
+      <div class="flex">
+        <button type="button" data-line-minus data-variant-id="{{ item.variant_id | escape }}" data-quantity="{{ item.quantity }}" aria-label="Disminuir cantidad" class="flex h-9 w-9 items-center justify-center rounded-l border border-[#E5E5E5] bg-[#F5F5F5] text-[#262626] disabled:opacity-50">−</button>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="{{ item.quantity }}" data-line-qty data-variant-id="{{ item.variant_id | escape }}" {% if item.stock != nil %}data-stock-available="{{ item.stock.available }}"{% endif %} data-qty-min="{{ item.quantity_rule.min }}" data-qty-increment="{{ item.quantity_rule.increment }}" {% if item.quantity_rule.max != nil %}data-qty-max="{{ item.quantity_rule.max }}"{% endif %} aria-label="Cantidad" class="h-9 w-14 border-y border-[#E5E5E5] bg-white p-0 text-center text-sm tabular-nums outline-none focus:border-(--o-brand-primary) focus:ring-0 disabled:opacity-50">
+        <button type="button" data-line-plus data-variant-id="{{ item.variant_id | escape }}" data-quantity="{{ item.quantity }}" aria-label="Aumentar cantidad" {% if at_stock_limit %}disabled data-at-stock-limit{% endif %} class="flex h-9 w-9 items-center justify-center rounded-r border border-[#E5E5E5] bg-[#F5F5F5] text-[#262626] disabled:cursor-not-allowed disabled:opacity-50">+</button>
+      </div>
+    {%- endif -%}
+    <button type="button" data-line-remove data-variant-id="{{ item.variant_id | escape }}" class="text-sm text-[#A3A3A3] hover:text-[#C0392B] hover:underline disabled:opacity-50">Eliminar</button>
+  </div>
+</div>

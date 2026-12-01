@@ -1,0 +1,37 @@
+{%- comment -%}
+  "Compra más, paga menos" trigger for a quantity-price ladder (legacy Riqra
+  tier pricing). Args: tiers (a card's single ladder) OR variants (the PDP's,
+  one template per variant), variant_id (the PDP's selected variant), title
+  (what the shared dialog heads with, since one dialog serves the whole page),
+  class. Renders nothing when no ladder is on offer. <origin-price-tiers>
+  (theme.js) clones the matching template into the dialog on open.
+{%- endcomment -%}
+{%- liquid
+  assign ladder_count = 0
+  assign selected_has_ladder = false
+  if variants
+    for candidate in variants
+      if candidate.price_tiers.size > 1
+        assign ladder_count = ladder_count | plus: 1
+        if variant_id and candidate.id == variant_id
+          assign selected_has_ladder = true
+        endif
+      endif
+    endfor
+  elsif tiers.size > 1
+    assign ladder_count = 1
+    assign selected_has_ladder = true
+  endif
+-%}
+{%- if ladder_count > 0 -%}
+  <div data-tiers-source data-tiers-title="{{ title | escape }}" {% if variant_id %}data-variant-id="{{ variant_id | escape }}"{% endif %} {% unless selected_has_ladder %}hidden{% endunless %} class="{{ class }}">
+    <button type="button" data-tiers-open class="text-left font-medium text-(--o-brand-primary) underline underline-offset-2 hover:opacity-80">Compra más, paga menos</button>
+    {%- if variants -%}
+      {%- for candidate in variants -%}
+        {%- render 'price-tiers-rows', tiers: candidate.price_tiers, variant_id: candidate.id -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- render 'price-tiers-rows', tiers: tiers -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}

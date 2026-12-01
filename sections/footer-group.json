@@ -1,0 +1,15 @@
+{
+  "type": "footer",
+  "name": "Pie de página",
+  "sections": {
+    "footer-1": {
+      "type": "footer",
+      "settings": { "about_menu": "footer" }
+    },
+    "cookie-banner-1": {
+      "type": "cookie-banner",
+      "settings": {}
+    }
+  },
+  "order": ["footer-1", "cookie-banner-1"]
+}

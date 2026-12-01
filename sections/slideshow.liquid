@@ -1,0 +1,106 @@
+{%- comment -%}
+  Legacy home hero: full-width rotating banners, desktop/mobile creatives and a
+  click-through link per slide. Autoplay + arrows + dots live in
+  <origin-slideshow>. Renders nothing with zero slides.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+{%- comment -%}
+  The first slide's image sets the carousel height per viewport at its own
+  ratio, capped at 75% of the screen; the other slides fill that height and
+  crop at their image position. The stored size reserves that box before the
+  image loads; images without one reserve the legacy 4:1 / 2:1 box.
+{%- endcomment -%}
+{%- assign first_slide = section.blocks.first.settings -%}
+{%- assign slide_ratio = '4 / 1' -%}
+{%- if first_slide.image.width -%}{%- capture slide_ratio -%}{{ first_slide.image.width }} / {{ first_slide.image.height }}{%- endcapture -%}{%- endif -%}
+{%- assign mobile_ratio = slide_ratio -%}
+{%- if first_slide.image != blank and first_slide.mobile_image != blank -%}
+  {%- assign mobile_ratio = '2 / 1' -%}
+  {%- if first_slide.mobile_image.width -%}{%- capture mobile_ratio -%}{{ first_slide.mobile_image.width }} / {{ first_slide.mobile_image.height }}{%- endcapture -%}{%- endif -%}
+{%- endif -%}
+<div style="{% render 'brand-css-vars' %}">
+  <origin-slideshow data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval_ms }}">
+    <section aria-roledescription="carousel" aria-label="Carrusel" class="relative w-full overflow-hidden bg-[#F5F5F5]">
+      <div data-track class="flex transition-transform duration-700 ease-out" style="transform: translateX(-0%);">
+        {%- for block in section.blocks -%}
+          <div data-slide {% unless forloop.first %}aria-hidden="true" inert{% endunless %} class="relative w-full shrink-0" {{ block.shopify_attributes }}>
+            <a href="{{ block.settings.link | default: '/' | escape }}" {% unless forloop.first %}tabindex="-1"{% endunless %} class="{% if forloop.first %}block{% else %}absolute inset-0 block{% endif %}">
+              {%- if block.settings.image != blank -%}
+                {%- assign img = block.settings.image -%}
+                <picture class="block h-full">
+                  {%- if block.settings.mobile_image != blank -%}
+                    {%- assign mimg = block.settings.mobile_image -%}
+                    <source media="(max-width: 639px)" sizes="100vw" srcset="{{ mimg | image_url: width: 320, quality: 85, format: 'auto' }} 320w, {{ mimg | image_url: width: 480, quality: 85, format: 'auto' }} 480w, {{ mimg | image_url: width: 640, quality: 85, format: 'auto' }} 640w, {{ mimg | image_url: width: 960, quality: 85, format: 'auto' }} 960w, {{ mimg | image_url: width: 1200, quality: 85, format: 'auto' }} 1200w">
+                  {%- endif -%}
+                  <img src="{{ img | image_url: width: 2560, quality: 85, format: 'auto' }}" sizes="100vw" srcset="{{ img | image_url: width: 640, quality: 85, format: 'auto' }} 640w, {{ img | image_url: width: 960, quality: 85, format: 'auto' }} 960w, {{ img | image_url: width: 1200, quality: 85, format: 'auto' }} 1200w, {{ img | image_url: width: 1600, quality: 85, format: 'auto' }} 1600w, {{ img | image_url: width: 1920, quality: 85, format: 'auto' }} 1920w, {{ img | image_url: width: 2560, quality: 85, format: 'auto' }} 2560w" alt="{{ block.settings.alt | escape }}" class="{% if forloop.first %}block h-auto max-h-[75svh] aspect-(--slide-ratio) max-sm:aspect-(--slide-ratio-mobile){% else %}h-full{% endif %} w-full object-cover" style="{% if forloop.first %}--slide-ratio: auto {{ slide_ratio }}; --slide-ratio-mobile: auto {{ mobile_ratio }}; {% endif %}object-position: {{ block.settings.image_position }};">
+                </picture>
+              {%- else -%}
+                <span class="{% if forloop.first %}block aspect-[4/1]{% else %}absolute inset-0{% endif %} bg-[#E5E5E5]"></span>
+              {%- endif -%}
+            </a>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <button type="button" aria-label="Anterior" data-prev class="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-[rgba(0,0,0,0.3)] p-2 text-white backdrop-blur transition-colors hover:bg-[rgba(0,0,0,0.5)]">{% render 'icon-chevron-left' %}</button>
+        <button type="button" aria-label="Siguiente" data-next class="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-[rgba(0,0,0,0.3)] p-2 text-white backdrop-blur transition-colors hover:bg-[rgba(0,0,0,0.5)]">{% render 'icon-chevron-right' %}</button>
+        <div class="absolute inset-x-0 bottom-4 z-20 flex justify-center gap-2">
+          {%- for block in section.blocks -%}
+            <button type="button" data-dot data-index="{{ forloop.index0 }}" {% if forloop.first %}data-active aria-current="true"{% endif %} aria-label="Ir al banner {{ forloop.index }}" class="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.7)] transition-colors data-[active]:bg-(--o-brand-primary)"></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </section>
+  </origin-slideshow>
+</div>
+{%- elsif request.design_mode -%}
+  <section data-onboarding-placeholder="slideshow" class="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden bg-[#E5E5E5] px-6 text-center sm:aspect-[4/1]" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    <div class="max-w-xl">
+      <p class="text-2xl font-bold text-[#27272A] sm:text-4xl">Tu próxima campaña empieza aquí</p>
+      <p class="mt-3 text-sm text-[#737373] sm:text-base">Agrega imágenes para escritorio y móvil en este carrusel.</p>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Carrusel de banners",
+  "presets": [{ "name": "Carrusel de banners" }],
+  "enabled_on": { "templates": ["index", "page"] },
+  "settings": [
+    { "type": "checkbox", "id": "autoplay", "label": "Reproducción automática", "default": true },
+    { "type": "number", "id": "interval_ms", "label": "Intervalo (ms)", "default": 3000, "min": 2000, "max": 15000 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Banner",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Imagen", "info": "La imagen del primer banner define la altura del carrusel, hasta el 75 % de la pantalla. Usa la misma proporción en todos los banners para que se vean completos, por ejemplo 2560 × 640 px." },
+        { "type": "image_picker", "id": "mobile_image", "label": "Imagen móvil", "info": "Opcional, para pantallas pequeñas. Usa la misma proporción en todos los banners, por ejemplo 1080 × 540 px." },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Posición de la imagen",
+          "info": "Qué parte se conserva si la imagen no cabe completa.",
+          "default": "center center",
+          "options": [
+            { "value": "left top", "label": "Arriba a la izquierda" },
+            { "value": "center top", "label": "Arriba al centro" },
+            { "value": "right top", "label": "Arriba a la derecha" },
+            { "value": "left center", "label": "Al centro a la izquierda" },
+            { "value": "center center", "label": "Al centro" },
+            { "value": "right center", "label": "Al centro a la derecha" },
+            { "value": "left bottom", "label": "Abajo a la izquierda" },
+            { "value": "center bottom", "label": "Abajo al centro" },
+            { "value": "right bottom", "label": "Abajo a la derecha" }
+          ]
+        },
+        { "type": "url", "id": "link", "label": "Enlace" },
+        { "type": "text", "id": "alt", "label": "Texto alternativo", "default": "" }
+      ]
+    }
+  ]
+}
+{% endschema %}

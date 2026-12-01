@@ -1,0 +1,19 @@
+{%- comment -%}
+  One variant's quantity-price ladder, inert inside a <template> until the
+  shared modal clones it. Args: tiers (a price_tiers array), variant_id (the
+  PDP ships one template per variant; cards ship a single unkeyed one).
+  Rows carry no active mark — the PDP marks the reached rung after cloning,
+  cards never do.
+{%- endcomment -%}
+{%- if tiers.size > 1 -%}
+  <template data-tier-rows {% if variant_id %}data-variant-id="{{ variant_id | escape }}"{% endif %}>
+    {%- for tier in tiers -%}
+      <li data-min-qty="{{ tier.min_qty }}" class="flex items-center justify-between gap-4 rounded px-2 py-2 text-base text-[#27272A]">
+        <span>A partir de <strong>{{ tier.min_qty }}</strong> paga <strong>{{ tier.price | money }}</strong></span>
+        {%- if tier.discount_percent -%}
+          <span class="shrink-0 rounded bg-[#F43F5E] px-3 py-1 text-xs font-semibold text-white">- {{ tier.discount_percent }}%</span>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </template>
+{%- endif -%}

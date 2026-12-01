@@ -1,0 +1,11 @@
+{%- if title != blank or subtitle != blank or link_url != blank -%}
+<div class="mb-4">
+  <div class="flex items-baseline gap-4">
+    {%- if title != blank -%}<h4 class="text-xl font-semibold text-[#262626]">{{ title | escape }}</h4>{%- endif -%}
+    {%- if link_url != blank -%}
+      <a href="{{ link_url | escape }}" class="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:underline" style="color: var(--o-brand-primary);">{{ link_label | escape }}{%- if title != blank -%}<span class="sr-only"> {{ title | escape }}</span>{%- endif -%}{% render 'icon-chevron-right' %}</a>
+    {%- endif -%}
+  </div>
+  {%- if subtitle != blank -%}<p class="mt-1 text-sm text-[#737373]">{{ subtitle | escape }}</p>{%- endif -%}
+</div>
+{%- endif -%}

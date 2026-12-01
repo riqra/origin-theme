@@ -1,0 +1,240 @@
+{%- comment -%}
+  The legacy collection/search body: filters sidebar, sort select, card grid,
+  cursor "Mostrar más". Shared by main-collection and main-search.
+  Args: section_id, products, filters, sort_options, sort_by, default_sort,
+  terms (nil for collections), enable_filters, enable_sorting, next_url.
+  Filter/sort controls are server-rendered links off the filters drop; only the
+  mobile Filtrar toggle, the sort <select> navigation, and load-more live in
+  <origin-results> (theme.js).
+{%- endcomment -%}
+
+{%- assign price_filter = nil -%}
+{%- assign brand_query = '' -%}
+{%- assign opt_query = '' -%}
+{%- assign stock_active = false -%}
+{%- for f in filters -%}
+  {%- if f.type == 'price_range' -%}
+    {%- assign price_filter = f -%}
+  {%- elsif f.type == 'list' -%}
+    {%- for v in f.values -%}
+      {%- if v.active -%}
+        {%- comment -%} One param per value: the storefront reads repeated params and never splits on commas. {%- endcomment -%}
+        {%- assign encoded_value = v.value | url_encode -%}
+        {%- if f.param == 'brand' -%}
+          {%- assign brand_query = brand_query | append: '&brand=' | append: encoded_value -%}
+        {%- elsif f.param == 'opt' -%}
+          {%- assign opt_query = opt_query | append: '&opt=' | append: encoded_value -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- elsif f.type == 'boolean' -%}
+    {%- for v in f.values -%}
+      {%- if v.active -%}{%- assign stock_active = true -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%} Non-price refinements, re-serialized for the price bucket links. {%- endcomment -%}
+{%- capture base_query -%}{%- if terms != blank -%}&q={{ terms | url_encode }}{%- endif -%}{%- if sort_by != 'featured' and sort_by != 'relevance' -%}&sort={{ sort_by }}{%- endif -%}{{ brand_query }}{{ opt_query }}{%- if stock_active -%}&in_stock=1{%- endif -%}{%- endcapture -%}
+{%- assign base_query_bare = base_query | remove_first: '&' -%}
+
+{%- comment -%}
+  Price buckets off the live facet range: 4 "nice" closed buckets plus an
+  open-ended "a más" (port of product-results.view priceBuckets/niceStep;
+  the magnitude ladder stands in for 10^floor(log10 x)).
+{%- endcomment -%}
+{%- assign has_buckets = false -%}
+{%- assign buckets = '' | split: ',' -%}
+{%- if price_filter and price_filter.range_min != nil and price_filter.range_max != nil -%}
+  {%- assign pmin = price_filter.range_min | divided_by: 100.0 -%}
+  {%- assign pmax = price_filter.range_max | divided_by: 100.0 -%}
+  {%- if pmax > pmin -%}
+    {%- assign has_buckets = true -%}
+    {%- assign span = pmax | minus: pmin | divided_by: 5.0 -%}
+    {%- assign mag = 0.01 -%}
+    {%- assign mags = '0.01,0.1,1,10,100,1000,10000,100000' | split: ',' -%}
+    {%- for m in mags -%}
+      {%- assign mf = m | plus: 0.0 -%}
+      {%- if span >= mf -%}{%- assign mag = mf -%}{%- endif -%}
+    {%- endfor -%}
+    {%- assign norm = span | divided_by: mag -%}
+    {%- if norm <= 1 -%}{%- assign nice = 1 -%}{%- elsif norm <= 2 -%}{%- assign nice = 2 -%}{%- elsif norm <= 5 -%}{%- assign nice = 5 -%}{%- else -%}{%- assign nice = 10 -%}{%- endif -%}
+    {%- assign step = nice | times: mag -%}
+    {%- assign lo = pmin | divided_by: step | floor | times: step -%}
+    {%- capture bucket_list -%}
+      {%- assign cur = lo -%}
+      {%- for i in (1..4) -%}
+        {%- if cur < pmax -%}
+          {%- assign hi = cur | plus: step -%}
+          {{- cur | times: 100 | round | divided_by: 100.0 -}}|{{- hi | times: 100 | round | divided_by: 100.0 -}};
+          {%- assign cur = hi -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{- cur | times: 100 | round | divided_by: 100.0 -}}|;
+    {%- endcapture -%}
+    {%- assign buckets = bucket_list | split: ';' -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign applied_min_str = '' -%}
+{%- assign applied_max_str = '' -%}
+{%- assign applied_min_label = '' -%}
+{%- assign applied_max_label = '' -%}
+{%- if price_filter and price_filter.min_value.value != nil -%}
+  {%- assign applied_min_str = price_filter.min_value.value | divided_by: 100.0 | append: '' -%}
+  {%- assign applied_min_label = price_filter.min_value.value | money_without_trailing_zeros -%}
+{%- endif -%}
+{%- if price_filter and price_filter.max_value.value != nil -%}
+  {%- assign applied_max_str = price_filter.max_value.value | divided_by: 100.0 | append: '' -%}
+  {%- assign applied_max_label = price_filter.max_value.value | money_without_trailing_zeros -%}
+{%- endif -%}
+{%- assign bucket_matched = false -%}
+{%- for b in buckets -%}
+  {%- if b == '' -%}{%- continue -%}{%- endif -%}
+  {%- assign parts = b | split: '|' -%}
+  {%- assign bmin = parts[0] -%}
+  {%- assign bmax = parts[1] | default: '' -%}
+  {%- if bmin == applied_min_str and bmax == applied_max_str -%}
+    {%- assign bucket_matched = true -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- capture clear_price_url -%}{{ request.path }}{%- if base_query_bare != '' -%}?{{ base_query_bare }}{%- endif -%}{%- endcapture -%}
+
+<origin-results data-section-id="{{ section_id | escape }}">
+  <section class="w-full px-4 pt-4 pb-16">
+    <div class="lg:flex lg:gap-8">
+      {%- if enable_filters -%}
+        <aside data-filters-panel class="w-full shrink-0 lg:block lg:w-56 hidden">
+          {%- for f in filters -%}
+            {%- if f.type == 'list' and f.values.size > 0 -%}
+              <details open class="group border-b border-[#E5E5E5] py-4">
+                <summary class="flex w-full cursor-pointer list-none items-center justify-between text-left [&::-webkit-details-marker]:hidden">
+                  <span class="text-sm font-semibold text-[#262626]">{{ f.label | escape }}</span>
+                  <span class="text-(--o-brand-primary)"><span class="hidden group-open:inline">−</span><span class="group-open:hidden">+</span></span>
+                </summary>
+                <div class="mt-3 space-y-2">
+                  {%- for v in f.values -%}
+                    <a rel="nofollow" href="{{ v.url | escape }}" class="flex cursor-pointer items-center gap-2 text-sm text-[#525252]">
+                      <input type="checkbox" {% if v.active %}checked{% endif %} tabindex="-1" aria-hidden="true" class="pointer-events-none h-4 w-4 accent-(--o-brand-primary)">
+                      <span>{{ v.label | escape }} ({{ v.count }})</span>
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- elsif f.type == 'price_range' and shop.show_prices -%}
+              {%- if has_buckets or applied_min_str != '' -%}
+                <details open class="group border-b border-[#E5E5E5] py-4">
+                  <summary class="flex w-full cursor-pointer list-none items-center justify-between text-left [&::-webkit-details-marker]:hidden">
+                    <span class="text-sm font-semibold text-[#262626]">Rango de Precios</span>
+                    <span class="text-(--o-brand-primary)"><span class="hidden group-open:inline">−</span><span class="group-open:hidden">+</span></span>
+                  </summary>
+                  <div class="mt-3 space-y-2">
+                    {%- if applied_min_str != '' and bucket_matched == false -%}
+                      <a rel="nofollow" href="{{ clear_price_url | escape }}" class="flex cursor-pointer items-center gap-2 text-sm text-[#525252]">
+                        <input type="checkbox" checked tabindex="-1" aria-hidden="true" class="pointer-events-none h-4 w-4 accent-(--o-brand-primary)">
+                        <span>{{ applied_min_label }} a {% if applied_max_str != '' %}{{ applied_max_label }}{% else %}más{% endif %}</span>
+                      </a>
+                    {%- endif -%}
+                    {%- for b in buckets -%}
+                      {%- if b == '' -%}{%- continue -%}{%- endif -%}
+                      {%- assign parts = b | split: '|' -%}
+                      {%- assign bmin = parts[0] -%}
+                      {%- assign bmax = parts[1] | default: '' -%}
+                      {%- assign bmin_label = bmin | times: 100 | round | money_without_trailing_zeros -%}
+                      {%- assign bmax_label = '' -%}
+                      {%- if bmax != '' -%}{%- assign bmax_label = bmax | times: 100 | round | money_without_trailing_zeros -%}{%- endif -%}
+                      {%- assign row_active = false -%}
+                      {%- if bmin == applied_min_str and bmax == applied_max_str -%}{%- assign row_active = true -%}{%- endif -%}
+                      {%- if row_active -%}
+                        {%- assign row_url = clear_price_url -%}
+                      {%- else -%}
+                        {%- capture row_url -%}{{ request.path }}?price_min={{ bmin }}{%- if bmax != '' -%}&price_max={{ bmax }}{%- endif -%}{{ base_query }}{%- endcapture -%}
+                      {%- endif -%}
+                      <a rel="nofollow" href="{{ row_url | escape }}" class="flex cursor-pointer items-center gap-2 text-sm text-[#525252]">
+                        <input type="checkbox" {% if row_active %}checked{% endif %} tabindex="-1" aria-hidden="true" class="pointer-events-none h-4 w-4 accent-(--o-brand-primary)">
+                        <span>{{ bmin_label }} a {% if bmax != '' %}{{ bmax_label }}{% else %}más{% endif %}</span>
+                      </a>
+                    {%- endfor -%}
+                  </div>
+                </details>
+              {%- endif -%}
+            {%- elsif f.type == 'boolean' -%}
+              <details open class="group border-b border-[#E5E5E5] py-4">
+                <summary class="flex w-full cursor-pointer list-none items-center justify-between text-left [&::-webkit-details-marker]:hidden">
+                  <span class="text-sm font-semibold text-[#262626]">Disponibilidad</span>
+                  <span class="text-(--o-brand-primary)"><span class="hidden group-open:inline">−</span><span class="group-open:hidden">+</span></span>
+                </summary>
+                <div class="mt-3 space-y-2">
+                  {%- for v in f.values -%}
+                    <a rel="nofollow" href="{{ v.url | escape }}" class="flex cursor-pointer items-center gap-2 text-sm text-[#525252]">
+                      <input type="checkbox" {% if v.active %}checked{% endif %} tabindex="-1" aria-hidden="true" class="pointer-events-none h-4 w-4 accent-(--o-brand-primary)">
+                      <span>{{ v.label | escape }} ({{ v.count }})</span>
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </aside>
+      {%- endif -%}
+
+      <div class="min-w-0 flex-1">
+        {%- if enable_filters or enable_sorting -%}
+          <div class="mb-4 flex items-center justify-between gap-3">
+            {%- if enable_filters -%}
+              <button type="button" data-filters-toggle class="rounded border border-[#E5E5E5] px-3 py-1.5 text-sm font-medium text-[#404040] lg:hidden">Filtrar</button>
+            {%- else -%}
+              <span></span>
+            {%- endif -%}
+            {%- if enable_sorting -%}
+              {%- assign url_sort_default = '' -%}
+              {%- assign url_sort_price_asc = '' -%}
+              {%- assign url_sort_price_desc = '' -%}
+              {%- assign url_sort_name_asc = '' -%}
+              {%- assign url_sort_newest = '' -%}
+              {%- for o in sort_options -%}
+                {%- if o.value == default_sort -%}{%- assign url_sort_default = o.url -%}{%- endif -%}
+                {%- if o.value == 'price-asc' -%}{%- assign url_sort_price_asc = o.url -%}{%- endif -%}
+                {%- if o.value == 'price-desc' -%}{%- assign url_sort_price_desc = o.url -%}{%- endif -%}
+                {%- if o.value == 'name-asc' -%}{%- assign url_sort_name_asc = o.url -%}{%- endif -%}
+                {%- if o.value == 'newest' -%}{%- assign url_sort_newest = o.url -%}{%- endif -%}
+              {%- endfor -%}
+              {%- comment -%}
+                pr-8 reserves the native chevron's gutter — Chrome paints it
+                inside the padding box, so a symmetric px-3 lets the longest
+                option run underneath it.
+              {%- endcomment -%}
+              <select data-sort-select aria-label="Ordenar por" class="rounded border border-[#E5E5E5] bg-white py-1.5 pl-3 pr-8 text-sm text-[#404040]">
+                <option value="{{ url_sort_default | escape }}" {% if sort_by == default_sort %}selected{% endif %}>Ordenar por</option>
+                {%- if shop.show_prices -%}
+                <option value="{{ url_sort_price_asc | escape }}" {% if sort_by == 'price-asc' %}selected{% endif %}>Menor Precio</option>
+                <option value="{{ url_sort_price_desc | escape }}" {% if sort_by == 'price-desc' %}selected{% endif %}>Mayor Precio</option>
+                {%- endif -%}
+                <option value="{{ url_sort_name_asc | escape }}" {% if sort_by == 'name-asc' %}selected{% endif %}>A - Z</option>
+                <option value="{{ url_sort_newest | escape }}" {% if sort_by == 'newest' %}selected{% endif %}>Más recientes</option>
+              </select>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if products.size == 0 -%}
+          <p class="py-16 text-center text-sm text-[#A3A3A3]">No hay productos.</p>
+        {%- else -%}
+          <div data-results-grid class="grid grid-cols-2 gap-2 sm:gap-3 sm:[grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+            {%- for product in products -%}
+              {%- render 'product-card', product: product -%}
+            {%- endfor -%}
+          </div>
+          {%- render 'price-tiers-modal', cards: products -%}
+        {%- endif -%}
+
+        {%- if next_url != blank -%}
+          <div data-load-more-wrap class="mt-8 flex flex-col items-center gap-2">
+            <a href="{{ next_url | escape }}" data-load-more class="rounded border border-(--o-brand-primary) px-8 py-2.5 text-sm font-semibold text-[#262626] transition-colors hover:bg-[#FAFAFA]">Mostrar más</a>
+            <span hidden data-load-error class="text-xs text-[#A3A3A3]">No se pudieron cargar más productos.</span>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+</origin-results>

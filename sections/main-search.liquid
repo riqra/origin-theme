@@ -1,0 +1,54 @@
+{%- comment -%}
+  Legacy search/catalog page: «"term" (N)» over the shared results grid.
+{%- endcomment -%}
+{%- liquid
+  assign onboarding = false
+  if request.design_mode
+    unless search.results_count > 0
+      assign onboarding = true
+    endunless
+  endif
+-%}
+{%- if onboarding -%}
+  {%- render 'onboarding-product-results',
+    placeholder: 'main-search',
+    title: 'Catálogo',
+    hint: 'Publica productos para previsualizar la búsqueda de tu tienda.',
+    show_title: section.settings.show_title
+  -%}
+{%- elsif search -%}
+  <div class="bg-[#F5F5F5]" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    {%- if section.settings.show_title -%}
+      <div class="w-full px-4 pt-6">
+        <h1 class="text-[22px] font-semibold text-[#27272A]">{% if search.terms != blank %}"{{ search.terms | escape }}"{% else %}Catálogo{% endif %} <span class="text-lg font-normal text-[#737373]">({{ search.results_count }})</span></h1>
+      </div>
+    {%- endif -%}
+    {%- paginate search.results by 24 -%}
+      {%- render 'product-results',
+        section_id: section.id,
+        products: search.results,
+        filters: search.filters,
+        sort_options: search.sort_options,
+        sort_by: search.sort_by,
+        default_sort: search.default_sort,
+        terms: search.terms,
+        enable_filters: section.settings.enable_filters,
+        enable_sorting: section.settings.enable_sorting,
+        next_url: paginate.next.url
+      -%}
+    {%- endpaginate -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Búsqueda",
+  "enabled_on": { "templates": ["search"] },
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "show_title", "label": "Mostrar título", "default": true },
+    { "type": "checkbox", "id": "enable_filters", "label": "Mostrar filtros", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Mostrar ordenamiento", "default": true }
+  ]
+}
+{% endschema %}

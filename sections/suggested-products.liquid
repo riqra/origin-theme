@@ -1,0 +1,23 @@
+{%- comment -%}
+  "Productos sugeridos" upsell carousel — the merchant's hand-picked list from
+  admin (Ajustes › Productos sugeridos). Same list the cart modal shows. Renders
+  nothing when the list is empty or unresolved.
+{%- endcomment -%}
+{%- assign items = suggested_products.products -%}
+{%- if items.size > 0 -%}
+  <section class="w-full bg-[#F5F5F5] px-4 py-8" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    {%- render 'section-heading', title: section.settings.heading -%}
+    {%- render 'suggested-products-cards', products: items -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Productos sugeridos",
+  "presets": [{ "name": "Productos sugeridos" }],
+  "enabled_on": { "templates": ["product", "index", "page"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Título", "default": "Productos sugeridos" }
+  ]
+}
+{% endschema %}

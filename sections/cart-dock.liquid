@@ -1,0 +1,97 @@
+{%- comment -%}
+  Docked cart: from xl up the cart stays open in a column under the header, so
+  the column is the cart — theme.css hides the header bag and the add-to-cart
+  notice and narrows the page beside it. Below xl, and on /cart itself, the bag
+  and the cart page carry the cart as usual.
+
+  The column hangs off the sticky header band (its containing block):
+  top-full starts it under the band and calc(100dvh - 100%) subtracts the
+  band's own height, whatever bars the merchant turned on. The lines scroll on
+  their own; once the summary (codes, quotation details) no longer fits beside
+  a line's worth of them, the whole column scrolls so checkout stays reachable.
+{%- endcomment -%}
+{%- comment -%}
+  The editor canvases (/preview, /preview/*) render a sample cart; the dock
+  must not swap it for the merchant's own, same as the platform's badge sync.
+{%- endcomment -%}
+{%- assign editor_canvas = request.design_mode -%}
+{%- assign path_head = request.path | slice: 0, 9 -%}
+{%- if request.path == '/preview' or path_head == '/preview/' -%}
+  {%- assign editor_canvas = true -%}
+{%- endif -%}
+{%- unless template == 'cart' -%}
+  <origin-cart data-cart-dock data-section-inspector-target{% if editor_canvas %} data-editor-canvas{% endif %}{% if request.cached %} data-cart-pending aria-busy="true"{% endif %} data-section-id="{{ section.id | escape }}" data-refresh-path="/" class="absolute right-0 top-full hidden h-[calc(100dvh-100%)] w-[360px] flex-col overflow-y-auto overscroll-contain border-l border-[#E5E5E5] bg-white xl:flex" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    <div class="flex items-baseline justify-between border-b border-[#E5E5E5] px-4 py-3">
+      <h2 class="text-base font-semibold text-[#262626]">Mi carrito</h2>
+      {%- if cart.items.size > 0 -%}
+        <span class="text-sm text-[#737373]">{{ cart.items.size }} {% if cart.items.size == 1 %}producto{% else %}productos{% endif %}</span>
+      {%- endif -%}
+    </div>
+
+    <p hidden data-cart-error class="mx-4 mt-3 rounded bg-[#FDECEA] px-3 py-2 text-sm text-[#C0392B]"></p>
+
+    {%- comment -%}
+      A cached page carries the anonymous empty cart; showing it would flash
+      "vacío" at every shopper with a cart until theme.js loads theirs. The
+      placeholder is shaped like compact lines and the summary so the swap
+      doesn't shift the column.
+    {%- endcomment -%}
+    {%- if request.cached -%}
+      <div class="min-h-0 flex-1 divide-y divide-[#E5E5E5] overflow-hidden" aria-hidden="true">
+        {%- for i in (1..3) -%}
+          <div class="grid animate-pulse grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 p-4">
+            <div class="row-span-2 h-16 w-16 rounded bg-[#F5F5F5]"></div>
+            <div class="flex flex-col gap-1">
+              <div class="my-1 h-4 w-4/5 rounded bg-[#F5F5F5]"></div>
+              <div class="my-0.5 h-3 w-1/3 rounded bg-[#F5F5F5]"></div>
+              <div class="my-0.5 h-3 w-1/4 rounded bg-[#F5F5F5]"></div>
+              <div class="my-1 h-3 w-2/5 rounded bg-[#F5F5F5]"></div>
+            </div>
+            <div class="mt-1 h-4 w-16 rounded bg-[#F5F5F5]"></div>
+            <div class="col-span-2 col-start-2 mt-3 h-9 w-32 rounded bg-[#F5F5F5]"></div>
+          </div>
+        {%- endfor -%}
+      </div>
+      <div class="animate-pulse border-t border-[#E5E5E5] p-4" aria-hidden="true">
+        {%- if section.settings.show_discount_code -%}
+          <div class="mb-5 border-b border-[#E5E5E5] pb-5"><div class="h-[38px] rounded bg-[#F5F5F5]"></div></div>
+        {%- endif -%}
+        <div class="flex justify-between"><div class="h-4 w-16 rounded bg-[#F5F5F5]"></div><div class="h-4 w-20 rounded bg-[#F5F5F5]"></div></div>
+        <div class="mt-3 h-3 w-3/4 rounded bg-[#F5F5F5]"></div>
+        <div class="mt-6 h-12 rounded bg-[#F5F5F5]"></div>
+      </div>
+    {%- elsif cart.items.size == 0 -%}
+      <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+        {% render 'icon-cart' %}
+        <p class="text-sm font-medium text-[#262626]">Tu carrito está vacío</p>
+        <p class="text-xs text-[#737373]">Los productos que agregues aparecerán aquí.</p>
+      </div>
+    {%- else -%}
+      {%- comment -%} Newest first: the line just added lands in view without scrolling. {%- endcomment -%}
+      <div class="min-h-32 flex-1 divide-y divide-[#E5E5E5] overflow-y-auto overscroll-contain">
+        {%- for item in cart.items reversed -%}
+          {%- render 'cart-line', item: item, compact: true -%}
+        {%- endfor -%}
+      </div>
+      <div class="border-t border-[#E5E5E5] p-4">
+        {%- render 'cart-summary', show_discount_code: section.settings.show_discount_code, compact: true -%}
+      </div>
+    {%- endif -%}
+  </origin-cart>
+
+  {%- if cart.item_count > 0 -%}
+    {%- render 'suggested-products-modal', products: suggested_products.products -%}
+  {%- endif -%}
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Carrito fijo",
+  "presets": [{ "name": "Carrito fijo" }],
+  "enabled_on": { "groups": ["header"] },
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "show_discount_code", "label": "Permitir descuentos", "default": true }
+  ]
+}
+{% endschema %}

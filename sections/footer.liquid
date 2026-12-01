@@ -1,0 +1,144 @@
+{%- comment -%}
+  Legacy footer: dark #2D333C slab, 3 columns (Contacto / Acerca de / Medios de
+  Pago + Libro de Reclamaciones), then the centered "Powered by Riqra" strip.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign fiscal_name = s.fiscal_name | default: shop.name
+  assign email = settings.contact_email
+  assign phone = settings.contact_phone
+  assign whatsapp = settings.whatsapp_phone
+  assign facebook = settings.social_facebook
+  assign instagram = settings.social_instagram
+  assign youtube = settings.social_youtube
+  assign has_social = false
+  if facebook != blank or instagram != blank or youtube != blank
+    assign has_social = true
+  endif
+  assign wa_href = ''
+  if whatsapp != blank
+    assign wa_digits = whatsapp | replace: '+', '' | replace: ' ', '' | replace: '-', '' | replace: '(', '' | replace: ')', '' | replace: '.', ''
+    assign wa_href = 'https://wa.me/' | append: wa_digits
+  endif
+  assign about = nil
+  if s.about_menu != blank
+    assign about = linklists[s.about_menu]
+  endif
+-%}
+<footer class="text-white" style="{% render 'brand-css-vars' %} background-color: #2D333C; font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+  <div class="grid w-full gap-10 px-4 py-10 lg:min-h-72 lg:grid-cols-3 lg:gap-6">
+    <div class="flex flex-col gap-3 text-sm text-white/80">
+      {%- if fiscal_name != blank -%}
+        <p class="text-xl font-semibold text-white">{{ fiscal_name | escape }}</p>
+      {%- endif -%}
+      {%- if s.description != blank -%}
+        <p>{{ s.description | escape }}</p>
+      {%- endif -%}
+      {%- if s.fiscal_address != blank -%}
+        {%- capture address_body -%}<span class="flex items-start gap-2">{% render 'icon-pin' %}{{ s.fiscal_address | escape }}</span>{%- endcapture -%}
+        {%- if s.fiscal_address_url != blank -%}
+          <a href="{{ s.fiscal_address_url | escape }}" class="hover:underline">{{ address_body }}</a>
+        {%- else -%}
+          {{ address_body }}
+        {%- endif -%}
+      {%- endif -%}
+      {%- if email != blank -%}
+        <a href="mailto:{{ email | escape }}" class="flex items-center gap-2 hover:underline">{% render 'icon-mail' %}{{ email | escape }}</a>
+      {%- endif -%}
+      {%- if whatsapp != blank -%}
+        <a href="{{ wa_href | escape }}" class="flex items-center gap-2 hover:underline">{% render 'icon-whatsapp' %}{{ whatsapp | escape }}</a>
+      {%- endif -%}
+      {%- if phone != blank -%}
+        <a href="tel:{{ phone | escape }}" class="flex items-center gap-2 text-xl font-semibold text-white hover:underline">{% render 'icon-phone' %}{{ phone | escape }}</a>
+      {%- endif -%}
+      {%- if has_social -%}
+        <div class="mt-2 flex gap-4 text-white/80">
+          {%- if facebook != blank -%}
+            <a href="{{ facebook | escape }}" aria-label="Facebook" class="hover:text-white">{% render 'icon-facebook', icon_size: 20 %}</a>
+          {%- endif -%}
+          {%- if instagram != blank -%}
+            <a href="{{ instagram | escape }}" aria-label="Instagram" class="hover:text-white">{% render 'icon-instagram', icon_size: 20 %}</a>
+          {%- endif -%}
+          {%- if youtube != blank -%}
+            <a href="{{ youtube | escape }}" aria-label="YouTube" class="hover:text-white">{% render 'icon-youtube', icon_size: 20 %}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div>
+      <h3 class="mb-4 text-base font-semibold text-white">{{ s.about_title | escape }}</h3>
+      {%- if about and about.links.size > 0 -%}
+        <ul class="flex flex-col gap-2.5 text-sm text-white/80">
+          {%- for link in about.links -%}
+            <li><a href="{{ link.url | escape }}" class="hover:text-white hover:underline">{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div>
+      <h3 class="mb-4 text-base font-semibold text-white">{{ s.payment_title | escape }}</h3>
+      {%- if section.blocks.size > 0 -%}
+        <div class="flex flex-wrap items-center gap-3">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'payment_logo' and block.settings.image != blank -%}
+              <span class="flex h-9 items-center rounded bg-white px-2" {{ block.shopify_attributes }}>
+                <img src="{{ block.settings.image | escape }}" alt="{{ block.settings.alt | escape }}" class="max-h-6 w-auto">
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- comment -%}
+        Never a setting: when the store publishes a libro, the notice must be
+        visible and one click from any page. Stores without the book have no
+        such page, so the mark would lead nowhere.
+      {%- endcomment -%}
+      {%- if shop.complaints_book -%}
+        <a href="{{ routes.complaints_book_url }}" class="mt-6 inline-block rounded">
+          {%- render 'libro-banner-logo' -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if s.show_powered_by -%}
+    <div class="border-t border-white/10">
+      <a href="https://www.riqra.com" target="_blank" rel="noopener noreferrer" class="mx-auto flex items-center justify-center gap-2 py-4 text-xs text-white/60 hover:text-white/90">
+        Powered by
+        <img src="https://res.cloudinary.com/riqra/image/upload/saas/resources/brand/logotype-white.svg" alt="Riqra" class="h-4 w-auto opacity-80">
+      </a>
+    </div>
+  {%- endif -%}
+</footer>
+
+{% schema %}
+{
+  "name": "Pie de página",
+  "enabled_on": { "groups": ["footer"] },
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "fiscal_name", "label": "Razón social", "default": "" },
+    { "type": "textarea", "id": "description", "label": "Descripción", "default": "" },
+    { "type": "text", "id": "fiscal_address", "label": "Dirección fiscal", "default": "" },
+    { "type": "url", "id": "fiscal_address_url", "label": "Enlace de la dirección" },
+    { "type": "header", "content": "Enlaces" },
+    { "type": "text", "id": "about_title", "label": "Título de enlaces", "default": "Acerca de" },
+    { "type": "link_list", "id": "about_menu", "label": "Menú Acerca de" },
+    { "type": "header", "content": "Medios de pago" },
+    { "type": "text", "id": "payment_title", "label": "Título de medios de pago", "default": "Medios de Pago" },
+    { "type": "checkbox", "id": "show_powered_by", "label": "Mostrar Powered by Riqra", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "payment_logo",
+      "name": "Medio de pago",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Imagen", "info": "Recomendado: 48 px de alto, PNG con fondo transparente." },
+        { "type": "text", "id": "alt", "label": "Texto alternativo", "default": "" }
+      ]
+    }
+  ]
+}
+{% endschema %}

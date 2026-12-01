@@ -1,0 +1,79 @@
+/* source(none) turns off Tailwind's scanning of the working directory: only
+   the @source lines below feed it, so the build is the same from anywhere. */
+@import "tailwindcss" source(none);
+/* `npm run watch:css` only hears of saves in the folders of the @source
+   lines, so this one is here for this file's: without it, a change made
+   here is never built. Tailwind reads no classes from CSS, so it adds none. */
+@source "../dev";
+@source "../sections";
+@source "../snippets";
+@source "../assets/theme.js";
+
+@layer base {
+  /* The page background, not the section's: sections stop painting where their
+     content ends, and the stretched <main> that pins the footer is transparent,
+     so short pages showed a white band above the footer. */
+  body {
+    background-color: #F5F5F5;
+  }
+
+  /* Custom elements default to inline; origin's act as block containers.
+     origin-card-add participates in the card's layout only through its
+     absolutely-positioned children, so it stays out of the box tree. */
+  origin-drawer,
+  origin-nav,
+  origin-scroller,
+  origin-slideshow,
+  origin-product-form,
+  origin-cart,
+  origin-results {
+    display: block;
+  }
+  origin-card-add,
+  origin-favorite {
+    display: contents;
+  }
+  /* Favorited state: the outline heart fills with the brand color. */
+  origin-favorite[data-favorited] [data-fav-toggle] {
+    color: var(--o-brand-secondary);
+    border-color: var(--o-brand-secondary);
+  }
+  origin-favorite[data-favorited] [data-fav-toggle] svg {
+    fill: currentColor;
+  }
+}
+
+/* Full-screen overlays a theme paints from inside the header section group
+   (nav drawer, cart toast) live in the top layer: the storefront's sticky
+   header band carries a z-index, and a descendant can't out-stack the
+   stacking context that opens. Neutralize the UA popover box so the utility
+   classes on each overlay keep positioning it. */
+@layer base {
+  [popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+  }
+}
+
+/* Docked cart (sections/cart-dock.liquid). Unlayered so it beats the utility
+   classes on the elements it overrides. From xl the column is the cart: the
+   page narrows beside it, and the header bag and add-to-cart notice, which
+   would only point at it, step aside. */
+@media (width >= 80rem) {
+  body:has(origin-cart[data-cart-dock]) :is(main, footer) {
+    padding-right: 360px;
+  }
+  body:has(origin-cart[data-cart-dock]) :is([data-header-cart], [data-cart-notice]) {
+    display: none;
+  }
+}

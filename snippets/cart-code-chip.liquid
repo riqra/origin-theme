@@ -1,0 +1,32 @@
+{%- comment -%}
+  One attached-code chip, with its tier supplied by the cart section: applied (green,
+  amount + confirmation), fixable by the buyer (amber), idle (grey). Reasons
+  stay generic — no amounts.
+{%- endcomment -%}
+<li class="flex items-center justify-between gap-2 rounded border px-3 py-2 text-sm {% case tier %}{% when 'applied' %}border-[#CDEBD6] bg-[#F0FAF3]{% when 'fixable' %}border-[#FDE68A] bg-[#FFFAEB]{% else %}border-[#E5E5E5] bg-[#F5F5F5]{% endcase %}">
+  <div class="flex min-w-0 flex-col">
+    <span class="truncate font-medium text-[#262626]">{{ promo.code | default: promo.title | escape }}</span>
+    {%- case promo.state -%}
+      {%- when 'APPLIED' -%}<span class="text-xs text-[#1E8E3E]">Descuento aplicado</span>
+      {%- when 'MINIMUM_NOT_MET' -%}<span class="text-xs text-[#DC6803]">No alcanzas el mínimo</span>
+      {%- when 'NO_ELIGIBLE_ITEMS' -%}<span class="text-xs text-[#DC6803]">No aplica a los productos de tu carrito</span>
+      {%- when 'PENDING_SHIPPING' -%}<span class="text-xs text-[#DC6803]">Se aplica al elegir la entrega</span>
+      {%- when 'SHIPPING_METHOD_NOT_ELIGIBLE' -%}<span class="text-xs text-[#DC6803]">No aplica al método de entrega elegido</span>
+      {%- when 'PENDING_PAYMENT' -%}<span class="text-xs text-[#DC6803]">Se aplica al elegir un método de pago válido</span>
+      {%- when 'PAYMENT_METHOD_NOT_ELIGIBLE' -%}<span class="text-xs text-[#DC6803]">No aplica al método de pago elegido</span>
+      {%- when 'SHIPPING_OVER_CAP' -%}<span class="text-xs text-[#DC6803]">No cubre el envío elegido</span>
+      {%- when 'SHIPPING_ALREADY_FREE' -%}<span class="text-xs text-[#A3A3A3]">El envío ya es gratis</span>
+      {%- when 'NOT_COMBINED' -%}<span class="text-xs text-[#A3A3A3]">No se combina con otro descuento</span>
+      {%- when 'INACTIVE' -%}<span class="text-xs text-[#A3A3A3]">Código no disponible</span>
+      {%- when 'NOT_ELIGIBLE' -%}<span class="text-xs text-[#A3A3A3]">No aplica a tu carrito</span>
+      {%- when 'USAGE_LIMIT_REACHED' -%}<span class="text-xs text-[#A3A3A3]">Código agotado</span>
+      {%- when 'ONCE_PER_CUSTOMER_REACHED' -%}<span class="text-xs text-[#A3A3A3]">Ya usaste este código</span>
+    {%- endcase -%}
+  </div>
+  <div class="flex shrink-0 items-center gap-2">
+    {%- if tier == 'applied' -%}
+      <span class="font-semibold text-[#1E8E3E]">− {{ promo.amount | money }}</span>
+    {%- endif -%}
+    <button type="button" data-code-remove data-code="{{ promo.code | escape }}" aria-label="Quitar código {{ promo.code | escape }}" class="text-[#A3A3A3] hover:text-[#C0392B] disabled:opacity-50">✕</button>
+  </div>
+</li>

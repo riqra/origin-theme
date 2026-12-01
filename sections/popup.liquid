@@ -1,0 +1,68 @@
+{%- comment -%}
+  Promotional popup: a dismissible image modal shown over the home page after a
+  configurable delay. <origin-popup> (theme.js) owns the delay, the frequency
+  gate (keyed by section id + creative, so swapping the image re-shows it) and
+  close behavior. In the editor preview it shows only while its section is
+  selected, with no gating. Renders nothing without an image.
+
+  The image carries both size caps and keeps its natural aspect ratio, so the
+  dialog hugs the artwork and the close button always sits on it. Deliberately
+  no srcset ladder: the modal is small and fixed-size, and `w` descriptors make
+  layout width a function of candidate density, which — against a CDN that
+  never upscales — rendered small creatives at a fraction of their size.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign delay_ms = s.delay_s | times: 1000
+-%}
+{%- if s.image != blank -%}
+<origin-popup data-popup-id="{{ section.id | escape }}" data-frequency="{{ s.frequency | default: 'day' }}" data-delay-ms="{{ delay_ms }}" data-src="{{ s.image | escape }}"{% if request.design_mode %} data-design-mode{% endif %}>
+  <div hidden data-popup-overlay class="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    <div data-section-inspector-target role="dialog" aria-modal="true" aria-label="{{ s.alt | default: 'Promoción' | escape }}" class="relative w-fit">
+      <button type="button" data-popup-close aria-label="Cerrar" class="absolute right-3 top-3 z-10 rounded-full bg-white p-1.5 text-[#262626] shadow-md transition-opacity hover:opacity-80">{% render 'icon-close' %}</button>
+      {%- capture popup_image -%}
+        <picture>
+          {%- if s.mobile_image != blank -%}
+            <source media="(max-width: 639px)" srcset="{{ s.mobile_image | image_url: width: 1024, quality: 85, format: 'auto' }}">
+          {%- endif -%}
+          <img src="{{ s.image | image_url: width: 1024, quality: 85, format: 'auto' }}" alt="{{ s.alt | escape }}" class="max-h-[85vh] max-w-[min(32rem,calc(100vw-2rem))] rounded-lg">
+        </picture>
+      {%- endcapture -%}
+      {%- if s.link != blank -%}
+        <a href="{{ s.link | escape }}"{% if s.open_in_new_tab %} target="_blank" rel="noopener noreferrer nofollow"{% endif %} class="block">{{ popup_image }}</a>
+      {%- else -%}
+        {{ popup_image }}
+      {%- endif -%}
+    </div>
+  </div>
+</origin-popup>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Popup",
+  "presets": [{ "name": "Popup" }],
+  "enabled_on": { "templates": ["index"] },
+  "limit": 1,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Imagen" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Imagen móvil" },
+    { "type": "url", "id": "link", "label": "Enlace" },
+    { "type": "checkbox", "id": "open_in_new_tab", "label": "Abrir en nueva pestaña", "default": false },
+    { "type": "text", "id": "alt", "label": "Texto alternativo" },
+    {
+      "type": "select",
+      "id": "frequency",
+      "label": "Frecuencia",
+      "default": "day",
+      "options": [
+        { "value": "always", "label": "En cada visita" },
+        { "value": "session", "label": "Una vez por sesión" },
+        { "value": "day", "label": "Una vez al día" },
+        { "value": "week", "label": "Una vez por semana" }
+      ]
+    },
+    { "type": "number", "id": "delay_s", "label": "Retraso (segundos)", "default": 1, "min": 0, "max": 30 }
+  ]
+}
+{% endschema %}

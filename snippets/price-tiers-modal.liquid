@@ -1,0 +1,41 @@
+{%- comment -%}
+  Shared "Compra más, paga menos" dialog. Args: cards (a card surface's
+  products) OR variants (the product page's) — the shell only ships when one of
+  them advertises a ladder, which for a card means a single-variant one, since
+  that is all product-card.liquid triggers on. It holds no product data, so one
+  instance serves every trigger on the page; surfaces render it unconditionally
+  and extras are inert. Sits above the cart's suggested-products overlay (z-60)
+  because a card inside that overlay can open it.
+{%- endcomment -%}
+{%- liquid
+  assign ladder_count = 0
+  if cards
+    for card in cards
+      if card.price_tiers.size > 1 and card.single_variant_id
+        assign ladder_count = ladder_count | plus: 1
+      endif
+    endfor
+  else
+    for variant in variants
+      if variant.price_tiers.size > 1
+        assign ladder_count = ladder_count | plus: 1
+      endif
+    endfor
+  endif
+-%}
+{%- if ladder_count > 0 -%}
+  <origin-price-tiers>
+    <div hidden data-tiers-overlay class="fixed inset-0 z-60 flex items-end justify-center bg-black/50 sm:items-center" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+      <div data-tiers-dialog role="dialog" aria-modal="true" aria-label="Compra más, paga menos" class="flex max-h-[85vh] w-full max-w-xl flex-col rounded-t-xl bg-white sm:rounded-xl">
+        <div class="flex items-start justify-between gap-4 px-5 py-4">
+          <div class="min-w-0">
+            <h2 data-tiers-heading class="truncate text-lg font-semibold text-[#262626]">Compra más, paga menos</h2>
+            <p data-tiers-subheading hidden class="text-sm text-[#737373]">Compra más, paga menos</p>
+          </div>
+          <button type="button" data-tiers-close aria-label="Cerrar" class="shrink-0 text-[#A3A3A3] transition-colors hover:text-[#262626]">{% render 'icon-close' %}</button>
+        </div>
+        <ul data-tiers-target class="overflow-y-auto px-5 pb-5"></ul>
+      </div>
+    </div>
+  </origin-price-tiers>
+{%- endif -%}

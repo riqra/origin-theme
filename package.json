@@ -1,0 +1,13 @@
+{
+  "name": "origin-theme",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:css": "tailwindcss --input dev/tailwind.css --output assets/theme.css --minify",
+    "watch:css": "tailwindcss --input dev/tailwind.css --output assets/theme.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.0",
+    "tailwindcss": "4.3.0"
+  }
+}

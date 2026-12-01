@@ -1,0 +1,53 @@
+{%- comment -%}
+  Legacy category page: "Título (N)" over the faceted, sorted, paginated grid.
+{%- endcomment -%}
+{%- liquid
+  assign onboarding = false
+  if request.design_mode
+    unless collection.products_count > 0
+      assign onboarding = true
+    endunless
+  endif
+-%}
+{%- if onboarding -%}
+  {%- render 'onboarding-product-results',
+    placeholder: 'main-collection',
+    title: 'Colección de ejemplo',
+    hint: 'Crea una colección activa con productos para previsualizar esta página.',
+    show_title: section.settings.show_title
+  -%}
+{%- elsif collection -%}
+  <div class="bg-[#F5F5F5]" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    {%- if section.settings.show_title -%}
+      <div class="w-full px-4 pt-6">
+        <h1 class="text-[22px] font-semibold text-[#27272A]">{{ collection.title | escape }} <span class="text-lg font-normal text-[#737373]">({{ collection.products_count }})</span></h1>
+      </div>
+    {%- endif -%}
+    {%- paginate collection.products by 24 -%}
+      {%- render 'product-results',
+        section_id: section.id,
+        products: collection.products,
+        filters: collection.filters,
+        sort_options: collection.sort_options,
+        sort_by: collection.sort_by,
+        default_sort: collection.default_sort,
+        enable_filters: section.settings.enable_filters,
+        enable_sorting: section.settings.enable_sorting,
+        next_url: paginate.next.url
+      -%}
+    {%- endpaginate -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Colección",
+  "enabled_on": { "templates": ["collection"] },
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "show_title", "label": "Mostrar título", "default": true },
+    { "type": "checkbox", "id": "enable_filters", "label": "Mostrar filtros", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Mostrar ordenamiento", "default": true }
+  ]
+}
+{% endschema %}

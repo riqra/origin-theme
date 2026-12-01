@@ -1,0 +1,51 @@
+{%- comment -%}
+  Legacy cart page: line rows (image, name, options/sku, unit price, −/+
+  stepper with a typed quantity, Eliminar, line total with the struck pre-discount price), per-line
+  promotion tags, the subtotal panel with ORDER/SHIPPING promotion rows and —
+  when the section setting allows discounts — the promotion code form with
+  removable chips. Quantity writes, the code form, and the post-write section
+  refresh live in <origin-cart>.
+{%- endcomment -%}
+<origin-cart data-section-id="{{ section.id | escape }}" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+  <section class="w-full bg-[#F5F5F5] px-4 py-10">
+    <h1 class="mb-8 text-2xl font-semibold text-[#262626]">Carrito de compra</h1>
+
+    <p hidden data-cart-error class="mb-5 rounded bg-[#FDECEA] px-4 py-3 text-sm text-[#C0392B]"></p>
+
+    {%- if cart.items.size == 0 -%}
+      <div class="flex flex-col items-center gap-5 rounded border border-[#E5E5E5] bg-white px-6 py-20 text-center">
+        <p class="text-lg font-medium text-[#262626]">Tu carrito está vacío</p>
+        <a href="{{ routes.root_url }}" class="flex items-center justify-center rounded bg-(--o-brand-primary) text-(--o-on-primary) transition-opacity hover:opacity-90 px-6 py-3 text-sm font-medium">Seguir comprando</a>
+      </div>
+    {%- else -%}
+      <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div class="min-w-0 divide-y divide-[#E5E5E5] rounded border border-[#E5E5E5] bg-white">
+          {%- for item in cart.items -%}
+            {%- render 'cart-line', item: item -%}
+          {%- endfor -%}
+        </div>
+
+        <aside class="h-fit min-w-0 rounded border border-[#E5E5E5] bg-white p-6">
+          {%- render 'cart-summary', show_discount_code: section.settings.show_discount_code -%}
+        </aside>
+      </div>
+    {%- endif -%}
+  </section>
+</origin-cart>
+
+{%- comment -%} Cart→checkout upsell. Prefetches the suggested list here so the modal opens instantly. {%- endcomment -%}
+{%- if cart.item_count > 0 -%}
+  {%- assign suggested = suggested_products.products -%}
+  {%- render 'suggested-products-modal', products: suggested -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Carrito",
+  "enabled_on": { "templates": ["cart"] },
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "show_discount_code", "label": "Permitir descuentos", "default": true }
+  ]
+}
+{% endschema %}

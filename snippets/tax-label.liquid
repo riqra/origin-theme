@@ -1,0 +1,16 @@
+{%- comment -%}
+  Legacy's tax label, behind show_tax_label. A 0% rate shows its own name
+  ("Exento", "Exonerado"): the tax it is exempt from has no name in the drop.
+  Args: tax (a product's or cart line's `tax`), class.
+{%- endcomment -%}
+{%- if settings.show_tax_label and tax -%}
+  <p class="{{ class }}">
+    {%- if tax.rate_percentage == 0 -%}
+      {{ tax.name | escape }}
+    {%- elsif shop.taxes_included -%}
+      Incluye {{ tax.name | escape }}
+    {%- else -%}
+      No incluye {{ tax.name | escape }}
+    {%- endif -%}
+  </p>
+{%- endif -%}

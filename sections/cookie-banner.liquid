@@ -1,0 +1,50 @@
+{%- comment -%}
+  Cookie consent bar fixed over the bottom of every page — it lives in the
+  footer group, so any landing page shows it. <origin-cookie-banner>
+  (theme.js) reveals it until the visitor accepts; acceptance persists in
+  localStorage for the whole shop, so it never comes back. The editor preview
+  shows it only while its section is selected, with no persistence. The privacy policy link only renders
+  when the shop publishes that policy. Renders nothing without a message.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+-%}
+{%- if s.text != blank -%}
+<origin-cookie-banner{% if request.design_mode %} data-design-mode{% endif %}>
+  <div hidden data-cookie-banner data-section-inspector-target role="region" aria-label="Aviso de cookies" class="fixed inset-x-0 bottom-0 z-[70] border-t border-[#E5E5E5] bg-white px-4 py-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    <div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <p class="text-sm leading-snug text-[#404040]">
+        {{- s.text | escape -}}
+        {%- if s.show_policy_link and shop.privacy_policy %}
+          <a href="{{ shop.privacy_policy.url | escape }}" class="ml-1 whitespace-nowrap font-semibold text-[#262626] underline underline-offset-2 hover:opacity-80">{{ shop.privacy_policy.title | escape }}</a>
+        {%- endif -%}
+      </p>
+      <button type="button" data-cookie-accept class="h-10 shrink-0 self-start rounded bg-(--o-brand-secondary) px-8 text-sm font-semibold text-(--o-on-secondary) transition-opacity hover:opacity-90 sm:self-auto">{{ s.accept_label | escape }}</button>
+    </div>
+  </div>
+</origin-cookie-banner>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Aviso de cookies",
+  "presets": [{ "name": "Aviso de cookies" }],
+  "enabled_on": { "groups": ["footer"] },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Mensaje",
+      "default": "Usamos cookies propias y de terceros para mejorar tu experiencia de compra. Al continuar navegando aceptas su uso."
+    },
+    { "type": "text", "id": "accept_label", "label": "Texto del botón", "default": "Aceptar" },
+    {
+      "type": "checkbox",
+      "id": "show_policy_link",
+      "label": "Enlazar la política de privacidad",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

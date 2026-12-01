@@ -1,0 +1,18 @@
+{%- comment -%}
+  Shared card carousel for the suggested-products upsell (PDP section + cart
+  modal). Args: products (array of card drops). Each card carries its product id
+  so the cart modal can hide products already in the cart (matching by product,
+  not variant, so multi-variant items are excluded too).
+{%- endcomment -%}
+<origin-scroller class="relative">
+  <button type="button" hidden aria-label="Anterior" data-scroll-prev class="absolute -left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#262626] shadow-md">{% render 'icon-chevron-left' %}</button>
+  <div data-scroll-track class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    {%- for product in products -%}
+      <div data-suggested-card data-product-id="{{ product.id | escape }}" class="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]">
+        {%- render 'product-card', product: product -%}
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- render 'price-tiers-modal', cards: products -%}
+  <button type="button" hidden aria-label="Siguiente" data-scroll-next class="absolute -right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#262626] shadow-md">{% render 'icon-chevron-right' %}</button>
+</origin-scroller>

@@ -1,0 +1,89 @@
+{%- comment -%}
+  Legacy home category grid: tiles showing each collection's image under a
+  dark overlay with its name centered in white. Like the slideshow, the first
+  image with a stored size sets every tile's ratio, so art made at one size
+  is never cropped; other images fill that box. Without a sized image the
+  tiles keep legacy's fixed 144px height. Four columns, three beside the
+  docked cart, as legacy laid it out beside its side cart.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign tile_count = 0
+  assign tile_ratio = ''
+  for block in section.blocks
+    if block.settings.collection == blank
+      continue
+    endif
+    assign rcol = collections[block.settings.collection]
+    if rcol.image.width
+      capture tile_ratio
+        echo rcol.image.width
+        echo ' / '
+        echo rcol.image.height
+      endcapture
+      break
+    endif
+  endfor
+-%}
+{%- capture tiles_html -%}
+  {%- for block in section.blocks -%}
+    {%- assign t = block.settings -%}
+    {%- if t.collection == blank -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign tcol = collections[t.collection] -%}
+    {%- if tcol == nil -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign tile_count = tile_count | plus: 1 -%}
+    <a href="{{ tcol.url }}" class="group relative block {% if tile_ratio != blank %}aspect-(--tile-ratio){% else %}h-36{% endif %} overflow-hidden rounded" {{ block.shopify_attributes }}>
+      {%- if tcol.image != blank -%}
+        {%- assign img = tcol.image -%}
+        <img src="{{ img | image_url: width: 1200, quality: 85, format: 'auto' }}" sizes="(min-width: 1280px) max(25vw, calc((100vw - 360px) / 3)), (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw" srcset="{{ img | image_url: width: 480, quality: 85, format: 'auto' }} 480w, {{ img | image_url: width: 720, quality: 85, format: 'auto' }} 720w, {{ img | image_url: width: 960, quality: 85, format: 'auto' }} 960w, {{ img | image_url: width: 1200, quality: 85, format: 'auto' }} 1200w" alt="{% if s.hide_labels %}{{ tcol.title | escape }}{% endif %}" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-105">
+      {%- else -%}
+        <span class="absolute inset-0 bg-(--o-brand-primary-dark)"></span>
+      {%- endif -%}
+      {%- unless s.hide_labels -%}
+        <span class="absolute inset-0 flex items-center justify-center bg-[rgba(39,39,42,0.35)] px-4 text-center text-xl font-semibold text-white transition-colors group-hover:bg-[rgba(39,39,42,0.2)]">{{ tcol.title | escape }}</span>
+      {%- endunless -%}
+    </a>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if tile_count > 0 -%}
+  <section class="w-full bg-[#F5F5F5] px-4 py-8" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    {%- render 'section-heading', title: s.title, subtitle: s.subtitle -%}
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-4 xl:[body:has(origin-cart[data-cart-dock])_&]:grid-cols-3"{% if tile_ratio != blank %} style="--tile-ratio: {{ tile_ratio }};"{% endif %}>{{ tiles_html }}</div>
+  </section>
+{%- elsif request.design_mode -%}
+  <section data-onboarding-placeholder="collection-list" class="w-full bg-[#F5F5F5] px-4 py-8" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+    {%- render 'section-heading', title: s.title, subtitle: s.subtitle -%}
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+      {%- for i in (1..3) -%}
+        <div class="relative flex h-36 items-center justify-center overflow-hidden rounded bg-(--o-brand-primary-dark) px-4 text-center text-xl font-semibold text-white">Colección {{ i }}</div>
+      {%- endfor -%}
+    </div>
+    <p class="mt-4 text-center text-xs text-[#737373]">Elige colecciones para reemplazar estos ejemplos.</p>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lista de colecciones",
+  "presets": [{ "name": "Lista de colecciones" }],
+  "enabled_on": { "templates": ["index", "page"] },
+  "settings": [
+    { "type": "text", "id": "title", "label": "Título", "default": "Categorías" },
+    { "type": "text", "id": "subtitle", "label": "Subtítulo", "default": "" },
+    { "type": "checkbox", "id": "hide_labels", "label": "Ocultar nombres", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "featured_collection",
+      "name": "Colección",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Colección" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,147 @@
+{%- comment -%}
+  The legacy Riqra catalog card. Args: product (card drop), class (extra root
+  classes). Available products get quick-add controls; unavailable products
+  replace that action with an integrated status strip over the image.
+{%- endcomment -%}
+{%- assign discounted = false -%}
+{%- if product.compare_at_price and product.price and product.compare_at_price > product.price -%}
+  {%- assign discounted = true -%}
+{%- endif -%}
+{%- assign show_badge = discounted -%}
+{%- if product.ribbon_label != blank -%}
+  {%- assign show_badge = true -%}
+{%- endif -%}
+<div class="group relative flex h-full flex-col rounded border border-[#E5E5E5] bg-white p-3 transition-shadow hover:shadow-md {{ class }}">
+  {%- if shop.show_prices and show_badge -%}
+    {%- render 'discount-badge', label: product.ribbon_label, class: 'absolute left-0 top-0 z-10' -%}
+  {%- endif -%}
+
+  {%- if shop.show_prices and product.available -%}
+  {%- if product.single_variant_id -%}
+    <origin-card-add data-variant-id="{{ product.single_variant_id | escape }}" data-product-title="{{ product.title | escape }}"
+      {%- if product.quantity_rule %} data-qty-min="{{ product.quantity_rule.min }}" data-qty-increment="{{ product.quantity_rule.increment }}"{% if product.quantity_rule.max != nil %} data-qty-max="{{ product.quantity_rule.max }}"{% endif %}{% endif -%}
+    >
+      <button type="button" aria-label="Agregar al carrito" data-card-add
+        {% if product.price == nil %}disabled{% endif %}
+        class="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-(--o-brand-secondary) text-(--o-on-secondary) transition-opacity hover:opacity-90 disabled:opacity-60">
+        {%- render 'icon-plus' -%}
+      </button>
+      <button type="button" hidden data-card-qty
+        class="absolute right-3 top-3 z-10 text-base font-semibold flex h-12 w-12 items-center justify-center rounded-full bg-(--o-brand-secondary) text-(--o-on-secondary) transition-opacity hover:opacity-90 disabled:opacity-60"></button>
+      <div class="absolute right-3 top-3 z-10 flex flex-col items-center gap-1.5">
+        <div hidden data-card-pill
+          class="flex h-[52px] items-center rounded-full bg-white pl-4 pr-0.5 [box-shadow:0_1px_3px_rgba(0,0,0,0.2)]">
+          <button type="button" aria-label="Quitar del carrito" data-card-remove
+            class="flex items-center text-(--o-brand-secondary) transition-opacity hover:opacity-75 disabled:opacity-50">
+            {%- render 'icon-trash' -%}
+          </button>
+          <input type="tel" inputmode="numeric" aria-label="Cantidad" data-card-input
+            class="w-[72px] appearance-none border-0 bg-transparent text-center text-base text-[#52525B] outline-none">
+          <button type="button" aria-label="Aumentar cantidad" data-card-plus
+            class="flex h-12 w-12 items-center justify-center rounded-full bg-(--o-brand-secondary) text-(--o-on-secondary) transition-opacity hover:opacity-90 disabled:opacity-60">
+            {%- render 'icon-plus' -%}
+          </button>
+        </div>
+        <p hidden data-card-limit-hint class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#737373] [box-shadow:0_1px_3px_rgba(0,0,0,0.2)]"></p>
+      </div>
+      <p hidden data-card-error role="alert" class="absolute right-3 top-3 z-20 max-w-[180px] rounded-full bg-[#FDECEA] px-3 py-2 text-right text-xs font-semibold text-[#C0392B]"></p>
+    </origin-card-add>
+  {%- else -%}
+    <a href="{{ product.url | escape }}" aria-label="Ver opciones"
+      class="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-(--o-brand-secondary) text-(--o-on-secondary) transition-opacity hover:opacity-90 disabled:opacity-60">
+      {%- render 'icon-plus' -%}
+    </a>
+  {%- endif -%}
+  {%- endif -%}
+
+  <a href="{{ product.url | escape }}" class="flex flex-col">
+    <div class="relative mb-3 flex aspect-square items-center justify-center overflow-hidden rounded bg-white">
+      {%- if product.featured_image -%}
+        <img src="{{ product.featured_image | escape }}" alt="" loading="lazy"
+          class="h-full w-full object-contain transition-transform group-hover:scale-105">
+      {%- else -%}
+        <span class="h-full w-full bg-[#F5F5F5]"></span>
+      {%- endif -%}
+      {%- if product.available == false -%}
+        <span data-card-stock class="absolute inset-x-0 bottom-0 flex items-center justify-center bg-(--o-brand-primary-dark) px-4 py-3 text-sm font-semibold uppercase tracking-wide text-(--o-on-primary)">Agotado</span>
+      {%- endif -%}
+    </div>
+    {%- comment -%}
+      Each enabled detail row renders even when this product has nothing for
+      it, so the rows line up across a grid of mixed products.
+    {%- endcomment -%}
+    {%- if settings.show_sku -%}
+      {%- if product.sku != blank -%}
+        <p class="mb-0.5 truncate text-xs text-[#71717A] tabular-nums"><span class="font-semibold uppercase tracking-wider">SKU</span> {{ product.sku | escape }}</p>
+      {%- else -%}
+        <p aria-hidden="true" class="mb-0.5 text-xs">&nbsp;</p>
+      {%- endif -%}
+    {%- endif -%}
+    <p class="line-clamp-2 text-[15px] font-semibold text-[#27272A] sm:text-base">{{ product.title | escape }}</p>
+  </a>
+  {%- if settings.show_attributes -%}
+    {%- comment -%}
+      Repeat buyers know what each value means, so the line shows values only;
+      the hover title keeps the labels. A YES_NO attribute renders as its label when
+      true and is dropped when false, since a bare «Sí» says nothing.
+    {%- endcomment -%}
+    {%- assign attr_values = '' -%}
+    {%- assign attr_labels = '' -%}
+    {%- for attr in product.attributes -%}
+      {%- assign is_yes_no = false -%}
+      {%- if attr.type == 'YES_NO' -%}{%- assign is_yes_no = true -%}{%- endif -%}
+      {%- if attr.value == blank or is_yes_no and attr.value == 'No' -%}{%- continue -%}{%- endif -%}
+      {%- if attr_values != '' -%}
+        {%- assign attr_values = attr_values | append: ', ' -%}
+        {%- assign attr_labels = attr_labels | append: ', ' -%}
+      {%- endif -%}
+      {%- if is_yes_no and attr.value == 'Sí' -%}
+        {%- assign shown = attr.label | escape -%}
+      {%- else -%}
+        {%- assign shown = attr.value | escape -%}
+      {%- endif -%}
+      {%- assign attr_values = attr_values | append: shown -%}
+      {%- assign attr_labels = attr_labels | append: attr.label | append: ': ' | append: attr.value -%}
+    {%- endfor -%}
+    {%- if attr_values != '' -%}
+      <p data-card-attributes title="{{ attr_labels | escape }}" class="mt-1 truncate text-[13px] leading-5 text-[#71717A]">{{ attr_values }}</p>
+    {%- else -%}
+      <p aria-hidden="true" class="mt-1 text-[13px] leading-5">&nbsp;</p>
+    {%- endif -%}
+  {%- endif -%}
+  {%- comment -%}
+    Stock is customer-only information like prices, so a semi-open store hides
+    it from guests.
+  {%- endcomment -%}
+  {%- if settings.show_stock and shop.show_prices -%}
+    {%- if product.available and product.inventory_quantity != nil -%}
+      <p data-card-inventory class="mt-1 text-xs text-[#15803D] tabular-nums"><span class="font-semibold">{{ product.inventory_quantity }}</span> en stock</p>
+    {%- else -%}
+      <p aria-hidden="true" class="mt-1 text-xs">&nbsp;</p>
+    {%- endif -%}
+  {%- endif -%}
+  <div class="mt-auto pt-2">
+    {%- if shop.show_prices -%}
+    {%- if discounted -%}
+      <p class="text-sm text-[#71717A] line-through">{{ product.compare_at_price | money }}</p>
+    {%- endif -%}
+    {%- if product.price != nil -%}
+      <p class="text-lg font-semibold text-(--o-brand-secondary)">
+        {%- unless product.single_variant_id -%}<span class="text-xs font-normal text-[#71717A]">Desde </span>{%- endunless -%}
+        {{- product.price | money -}}
+      </p>
+      {%- render 'tax-label', tax: product.tax, class: 'text-xs text-[#71717A]' -%}
+    {%- endif -%}
+    {%- comment -%}
+      Only a single-variant card owns its ladder: a multi-variant card's
+      price_tiers is the cheapest variant's, so advertising it here would read
+      as the whole product's. Those ladders show on the PDP, per variant.
+    {%- endcomment -%}
+    {%- if product.single_variant_id -%}
+      {%- render 'price-tiers', tiers: product.price_tiers, title: product.title, class: 'mt-1 text-xs' -%}
+    {%- endif -%}
+    {%- else -%}
+      <a href="{{ routes.account_login_url }}" class="flex h-10 items-center justify-center rounded bg-(--o-brand-secondary) text-sm font-semibold text-(--o-on-secondary) transition-opacity hover:opacity-90">Ver precio</a>
+    {%- endif -%}
+  </div>
+</div>
