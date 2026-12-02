@@ -221,12 +221,12 @@
           <h2 class="text-xl font-semibold text-[#27272A]">Acerca del producto</h2>
           {%- if s.description_clamp_lines > 0 -%}
             <div data-desc data-clamp="{{ s.description_clamp_lines }}" class="overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical]" style="-webkit-line-clamp: {{ s.description_clamp_lines }};">
-              <div class="mt-4 text-sm leading-relaxed text-[#404040] [&_p]:m-0 [&_a]:underline">{{ product.description }}</div>
+              <div class="mt-4 text-sm leading-relaxed text-[#404040] [&_p]:m-0 [&_a]:underline [&_img]:my-4">{{ product.description }}</div>
             </div>
             <button type="button" data-desc-toggle class="mt-2 text-sm font-semibold text-(--o-brand-secondary) hover:underline">Ver más</button>
           {%- else -%}
             <div data-desc data-clamp="0">
-              <div class="mt-4 text-sm leading-relaxed text-[#404040] [&_p]:m-0 [&_a]:underline">{{ product.description }}</div>
+              <div class="mt-4 text-sm leading-relaxed text-[#404040] [&_p]:m-0 [&_a]:underline [&_img]:my-4">{{ product.description }}</div>
             </div>
           {%- endif -%}
         </div>
