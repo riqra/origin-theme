@@ -79,6 +79,16 @@
     {%- endif -%}
     <p class="line-clamp-2 text-[15px] font-semibold text-[#27272A] sm:text-base">{{ product.title | escape }}</p>
   </a>
+  {%- if shop.reviews_enabled -%}
+    {%- if product.rating -%}
+      <p data-card-rating class="mt-1 flex items-center gap-1 text-xs text-[#71717A]">
+        {%- render 'rating-stars', rating: product.rating.average, icon_size: 14 -%}
+        <span class="tabular-nums">({{ product.rating.count }})</span>
+      </p>
+    {%- else -%}
+      <p aria-hidden="true" class="mt-1 text-xs leading-[14px]">&nbsp;</p>
+    {%- endif -%}
+  {%- endif -%}
   {%- if settings.show_attributes -%}
     {%- comment -%}
       Repeat buyers know what each value means, so the line shows values only;

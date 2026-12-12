@@ -1,0 +1,10 @@
+{%- comment -%}
+  Five stars filled up to a rating, tenths included: 4.5 fills four and a
+  half. Args: rating (1 to 5), icon_size (px, default 16), class.
+  <origin-reviews> fills the same markup for each review it loads.
+{%- endcomment -%}
+{%- assign filled = rating | times: 20 | round: 1 -%}
+<span data-stars role="img" aria-label="{{ rating }} de 5 estrellas" class="relative inline-flex shrink-0 {{ class }}">
+  <span class="flex text-[#D4D4D4]">{%- for i in (1..5) -%}{%- render 'icon-star', icon_size: icon_size -%}{%- endfor -%}</span>
+  <span data-stars-fill class="absolute inset-y-0 left-0 flex overflow-hidden text-[#F59E0B]" style="width: {{ filled }}%">{%- for i in (1..5) -%}{%- render 'icon-star', icon_size: icon_size -%}{%- endfor -%}</span>
+</span>

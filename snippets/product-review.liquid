@@ -1,0 +1,14 @@
+{%- comment -%}
+  One review in the product page's list. Args: review. The list's <template>
+  renders it without a review, and <origin-reviews> fills a copy of that for
+  each review it loads.
+{%- endcomment -%}
+<li data-review class="py-5">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    {%- render 'rating-stars', rating: review.rating -%}
+    <span data-review-author class="text-sm font-semibold text-[#27272A]">{{ review.author | escape }}</span>
+    <span data-review-verified {% unless review.verified_buyer %}hidden{% endunless %} class="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D]"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Compra verificada</span>
+    <time data-review-date datetime="{{ review.created_at }}" class="text-xs text-[#737373] tabular-nums">{%- if review -%}{{ review.created_at | date: '%d/%m/%Y' }}{%- endif -%}</time>
+  </div>
+  <p data-review-body class="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-[#404040]">{{ review.body | escape }}</p>
+</li>

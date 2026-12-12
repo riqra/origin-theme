@@ -4,7 +4,9 @@
   price, per-attribute selects, −/+ stepper, Agregar), the "Especificaciones"
   table and the clamped "Acerca del producto". Variant resolution, quantity, add-to-cart, gallery and
   the description toggle live in <origin-product-form>. Server renders the
-  resolved single variant or the price range; effects only refine.
+  resolved single variant or the price range; effects only refine. While the
+  store receives reviews, the stars sit under the name and «Reseñas» closes
+  the panel (snippets/product-reviews.liquid).
 {%- endcomment -%}
 {%- if product -%}
 {%- liquid
@@ -119,6 +121,12 @@
               </button>
             </origin-favorite>
           </div>
+          {%- if shop.reviews_enabled and product.rating -%}
+            <a href="#reviews" data-rating-summary class="mt-2 inline-flex items-center gap-2 text-sm text-[#737373] hover:underline">
+              {%- render 'rating-stars', rating: product.rating.average -%}
+              <span class="tabular-nums">{{ product.rating.average }} · {{ product.rating.count }} {% if product.rating.count == 1 %}reseña{% else %}reseñas{% endif %}</span>
+            </a>
+          {%- endif -%}
           {%- if settings.show_sku -%}
             <p data-sku-row {% if sel.sku == blank %}hidden{% endif %} class="mt-2 text-xs text-[#737373]">SKU: <span data-sku>{{ sel.sku | escape }}</span></p>
           {%- endif -%}
@@ -230,6 +238,10 @@
             </div>
           {%- endif -%}
         </div>
+      {%- endif -%}
+
+      {%- if shop.reviews_enabled -%}
+        {%- render 'product-reviews', product: product -%}
       {%- endif -%}
     </div>
   </section>

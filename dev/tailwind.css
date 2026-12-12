@@ -26,7 +26,8 @@
   origin-slideshow,
   origin-product-form,
   origin-cart,
-  origin-results {
+  origin-results,
+  origin-reviews {
     display: block;
   }
   origin-card-add,
@@ -40,6 +41,35 @@
   }
   origin-favorite[data-favorited] [data-fav-toggle] svg {
     fill: currentColor;
+  }
+  /* The review form's star picker. The radios run from 5 down to 1 in a
+     reversed row, so the stars left of a star on screen follow it in the
+     markup: the checked star and those after it fill, and hovering a star
+     previews its rating the same way. */
+  origin-reviews [data-star-picker] label {
+    color: #d4d4d4;
+  }
+  origin-reviews [data-star-picker] input:checked ~ label {
+    color: #f59e0b;
+  }
+  origin-reviews [data-star-picker]:has(label:hover) input ~ label {
+    color: #d4d4d4;
+  }
+  origin-reviews [data-star-picker]:has(label:hover) label:hover,
+  origin-reviews [data-star-picker]:has(label:hover) label:hover ~ label {
+    color: #f59e0b;
+  }
+  origin-reviews [data-star-picker] input:focus-visible + label {
+    outline: 2px solid var(--o-brand-secondary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* After a save the page reloads, and <origin-reviews> puts the thank-you in
+     place of the note about the customer's review. theme.js runs after the
+     first paint, so the note waits for the element instead of showing for a
+     frame before the thank-you. */
+  origin-reviews:not(:defined) [data-review-own] {
+    visibility: hidden;
   }
 }
 

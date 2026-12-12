@@ -1621,6 +1621,232 @@
     }
   }
 
+  // Product reviews (snippets/product-reviews.liquid). «Ver más reseñas» loads
+  // the next ten from /reviews.js and fills a copy of the list's template for
+  // each. The form posts there too. A guest is asked to sign in, and the draft
+  // waits in sessionStorage to fill the form when they come back. A saved
+  // review reloads the page, which renders it from the server, and the thank
+  // you survives the reload in sessionStorage.
+
+  // The platform can keep the header band stuck to the top of the window, so
+  // the reviews scroll in under it, not behind it: from the summary's #reviews
+  // link, after signing in and after a save.
+  function stickyBandHeight() {
+    for (let el = document.querySelector("header"); el; el = el.parentElement) {
+      if (getComputedStyle(el).position === "sticky") return el.getBoundingClientRect().height;
+    }
+    return 0;
+  }
+
+  function readSession(key) {
+    try {
+      return sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSession(key, value) {
+    try {
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, value);
+    } catch {}
+  }
+
+  class OriginReviews extends HTMLElement {
+    connectedCallback() {
+      this.form = this.querySelector("[data-review-form]");
+      this.more = this.querySelector("[data-review-more]");
+      this.draftKey = `riqra:review-draft:${this.dataset.productId}`;
+      this.flashKey = `riqra:review-flash:${this.dataset.productId}`;
+      // In the store's zone, like the reviews the server rendered.
+      this.dateFormat = new Intl.DateTimeFormat("es", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: this.dataset.timeZone || undefined,
+      });
+      this.querySelector("[data-review-open]")?.addEventListener("click", () => this.openForm());
+      this.querySelector("[data-review-cancel]")?.addEventListener("click", () => this.closeForm());
+      this.form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.submit();
+      });
+      this.more?.addEventListener("click", () => this.loadMore());
+      this.style.scrollMarginTop = `${stickyBandHeight() + 24}px`;
+      this.showFlash();
+      this.restoreDraft();
+    }
+
+    openForm() {
+      if (!this.form) return;
+      this.form.hidden = false;
+      this.querySelector("[data-review-open]")?.setAttribute("hidden", "");
+    }
+
+    // Cancelling drops the draft a guest left before signing in, too.
+    closeForm() {
+      if (!this.form) return;
+      this.form.hidden = true;
+      this.querySelector("[data-review-open]")?.removeAttribute("hidden");
+      writeSession(this.draftKey, null);
+    }
+
+    showError(name, message) {
+      const slot = this.querySelector(`[data-review-error="${name}"]`);
+      if (!slot) return;
+      slot.textContent = message;
+      slot.hidden = !message;
+    }
+
+    async submit() {
+      if (this._busy || !this.form) return;
+      const rating = Number(this.form.querySelector("input[name=rating]:checked")?.value ?? 0);
+      const body = this.form.querySelector("textarea[name=body]")?.value.trim() ?? "";
+      this.showError("rating", rating ? "" : "Elige de 1 a 5 estrellas");
+      this.showError("body", body ? "" : "Escribe tu reseña");
+      this.showError("form", "");
+      const signin = this.querySelector("[data-review-signin]");
+      if (signin) signin.hidden = true;
+      if (!rating || !body) return;
+
+      const button = this.querySelector("[data-review-submit]");
+      this._busy = true;
+      if (button) button.disabled = true;
+      try {
+        let res;
+        try {
+          res = await fetch(this.dataset.reviewsUrl, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ product_id: this.dataset.productId, rating, body }),
+          });
+        } catch {
+          this.showError("form", "No pudimos enviar tu reseña. Revisa tu conexión e inténtalo de nuevo.");
+          return;
+        }
+        if (res.status === 401) {
+          writeSession(this.draftKey, JSON.stringify({ rating, body }));
+          this.askToSignIn();
+          return;
+        }
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {}
+        if (!res.ok || !data?.review) {
+          this.showError("form", data?.description || "No pudimos publicar tu reseña. Inténtalo de nuevo.");
+          return;
+        }
+        writeSession(this.draftKey, null);
+        writeSession(
+          this.flashKey,
+          data.review.status === "published"
+            ? "¡Gracias! Tu reseña ya está publicada."
+            : "Gracias. La tienda revisará tu reseña antes de publicarla.",
+        );
+        window.location.reload();
+      } finally {
+        this._busy = false;
+        if (button) button.disabled = false;
+      }
+    }
+
+    // Sign-in sends the shopper back to these reviews, where the draft waits.
+    askToSignIn() {
+      const panel = this.querySelector("[data-review-signin]");
+      const link = panel?.querySelector("[data-review-signin-link]");
+      if (!panel || !link) return;
+      const back = `${window.location.pathname}${window.location.search}#reviews`;
+      link.href = `${this.dataset.signinUrl}?redirect=${encodeURIComponent(back)}`;
+      panel.hidden = false;
+    }
+
+    restoreDraft() {
+      const saved = readSession(this.draftKey);
+      if (!saved) return;
+      // No form: the customer already reviewed this product.
+      if (!this.form) {
+        writeSession(this.draftKey, null);
+        return;
+      }
+      let draft = null;
+      try {
+        draft = JSON.parse(saved);
+      } catch {}
+      if (!draft) return;
+      const star = this.form.querySelector(`input[name=rating][value="${Number(draft.rating)}"]`);
+      if (star) star.checked = true;
+      const textarea = this.form.querySelector("textarea[name=body]");
+      if (textarea && typeof draft.body === "string") textarea.value = draft.body;
+      this.openForm();
+      this.scrollIntoView({ block: "start" });
+    }
+
+    showFlash() {
+      const message = readSession(this.flashKey);
+      if (!message) return;
+      writeSession(this.flashKey, null);
+      const flash = this.querySelector("[data-review-flash]");
+      if (!flash) return;
+      flash.textContent = message;
+      flash.hidden = false;
+      this.querySelector("[data-review-own]")?.setAttribute("hidden", "");
+      this.scrollIntoView({ block: "start" });
+    }
+
+    async loadMore() {
+      if (this._loading || !this.more) return;
+      this._loading = true;
+      this.more.disabled = true;
+      const error = this.querySelector("[data-review-more-error]");
+      try {
+        const query = new URLSearchParams({
+          product_id: this.dataset.productId,
+          after: this.more.dataset.after || "",
+        });
+        let data = null;
+        try {
+          const res = await fetch(`${this.dataset.reviewsUrl}?${query}`);
+          if (res.ok) data = await res.json();
+        } catch {}
+        if (!Array.isArray(data?.reviews)) {
+          if (error) {
+            error.textContent = "No pudimos cargar más reseñas. Inténtalo de nuevo.";
+            error.hidden = false;
+          }
+          return;
+        }
+        if (error) error.hidden = true;
+        const list = this.querySelector("[data-review-list]");
+        for (const review of data.reviews) list?.append(this.reviewItem(review));
+        const last = data.reviews[data.reviews.length - 1];
+        if (data.has_next_page && last?.cursor) {
+          this.more.dataset.after = last.cursor;
+        } else {
+          this.more.remove();
+          this.more = null;
+        }
+      } finally {
+        this._loading = false;
+        if (this.more) this.more.disabled = false;
+      }
+    }
+
+    reviewItem(review) {
+      const item = this.querySelector("[data-review-template]").content.firstElementChild.cloneNode(true);
+      item.querySelector("[data-stars]").setAttribute("aria-label", `${review.rating} de 5 estrellas`);
+      item.querySelector("[data-stars-fill]").style.width = `${review.rating * 20}%`;
+      item.querySelector("[data-review-author]").textContent = review.author;
+      item.querySelector("[data-review-verified]").hidden = !review.verified_buyer;
+      const date = item.querySelector("[data-review-date]");
+      date.setAttribute("datetime", review.created_at);
+      date.textContent = this.dateFormat.format(new Date(review.created_at));
+      item.querySelector("[data-review-body]").textContent = review.body;
+      return item;
+    }
+  }
+
   // Shared "Compra más, paga menos" dialog (snippets/price-tiers-modal.liquid).
   // Holds no product data: it clones the rows of whichever [data-tiers-source]
   // opened it, so the row markup has a single home, in liquid.
@@ -1704,4 +1930,5 @@
   customElements.define("origin-popup", OriginPopup);
   customElements.define("origin-cookie-banner", OriginCookieBanner);
   customElements.define("origin-favorite", OriginFavorite);
+  customElements.define("origin-reviews", OriginReviews);
 })();
