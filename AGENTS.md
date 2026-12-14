@@ -86,7 +86,7 @@ números, `date` y `json`. Las tablas listan lo que el dialecto agrega y lo que 
 
 - Etiquetas que agrega: `{% schema %}`, `{% form %}`, `{% paginate %}`, `{% style %}`, `{% stylesheet %}`, `{% javascript %}`, `{% section %}`, `{% sections %}`.
 - Filtros que agrega: `asset_url`, `image_url`, `image_tag`, `stylesheet_tag`, `script_tag`, `link_to`, `handleize`, `money`, `money_with_currency`, `money_without_trailing_zeros`, `color_darken`, `color_lighten`, `escape`.
-- Objetos: `shop`, `settings`, `cart`, `collections`, `linklists`, `suggested_products`, `favorites`, `shopping_locations`, `request`, `routes`, `template`, `section`, `block`, `product`, `collection`, `search`, `page`, `paginate`, `breadcrumbs`.
+- Objetos: `shop`, `settings`, `cart`, `collections`, `categories`, `linklists`, `suggested_products`, `favorites`, `shopping_locations`, `request`, `routes`, `template`, `section`, `block`, `product`, `collection`, `search`, `page`, `paginate`, `breadcrumbs`.
 
 | No existe | En su lugar |
 | --- | --- |
