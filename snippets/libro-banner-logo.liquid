@@ -1,14 +1,16 @@
 {%- comment -%}
-  The "Libro de Reclamaciones" mark (open book + wordmark), inline so it needs
-  no asset pipeline. Rendered by the footer, where the law requires the notice
+  The "Libro de Reclamaciones" notice: the open book and the two-line wordmark
+  Peruvian stores show for it, in HTML rather than one SVG. The frame is a CSS
+  border, so it stays whole with even corners at any pixel density, and the
+  words are live text in the theme's font. The icon's viewBox ends on its
+  stroke, so overflow="visible" keeps its outer edges whole when it lands on a
+  fractional pixel. Rendered by the footer, where the law requires the notice
   to be visible one click from any page.
 {%- endcomment -%}
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 44" width="168" height="44" role="img" aria-label="Libro de Reclamaciones" class="shrink-0">
-  <rect width="168" height="44" rx="6" fill="#ffffff" stroke="#1d3f94" stroke-width="1.5"/>
-  <g stroke="#1d3f94" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span class="flex items-center gap-2.5 rounded-md border-[1.5px] border-[#1d3f94] bg-white py-1.5 pr-3.5 pl-2 text-[#1d3f94]">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="9 10 26 22" width="26" height="22" overflow="visible" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="shrink-0">
     <path d="M10 13c4-2.5 8-2.5 12 0v18c-4-2.5-8-2.5-12 0z"/>
     <path d="M34 13c-4-2.5-8-2.5-12 0v18c4-2.5 8-2.5 12 0z"/>
-  </g>
-  <text x="44" y="20" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#1d3f94">Libro de</text>
-  <text x="44" y="34" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#1d3f94">Reclamaciones</text>
-</svg>
+  </svg>
+  <span class="text-left text-[12px] leading-[14px] font-bold"><span class="block">Libro de</span> <span class="block">Reclamaciones</span></span>
+</span>
