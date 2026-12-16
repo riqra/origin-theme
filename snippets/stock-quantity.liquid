@@ -1,0 +1,7 @@
+{%- comment -%}
+  A variant's stock as the storefront shows it: the exact count, or «+N» once
+  it passes the merchant's stock_display_cap (9999 unless changed; 0 shows
+  the exact count).
+{%- endcomment -%}
+{%- assign cap = settings.stock_display_cap | default: 0 | floor -%}
+{%- if cap > 0 and quantity > cap -%}+{{ cap }}{%- else -%}{{ quantity }}{%- endif -%}

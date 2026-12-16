@@ -68,6 +68,15 @@
         "info": "Solo en variantes que controlan inventario. En las tarjetas, solo en productos con una única variante. En una tienda semiabierta, solo lo ven los clientes que iniciaron sesión."
       },
       {
+        "type": "number",
+        "id": "stock_display_cap",
+        "label": "Tope de stock mostrado",
+        "default": 9999,
+        "min": 0,
+        "step": 1,
+        "info": "Por encima de este número se muestra «+N» en vez de la cantidad exacta: con 100, una variante con 250 unidades muestra +100. Con 0 se muestra siempre la cantidad exacta."
+      },
+      {
         "type": "checkbox",
         "id": "show_attributes",
         "label": "Mostrar atributos",

@@ -744,9 +744,9 @@
         const stockRow = this.querySelector("[data-stock-row]");
         if (stockRow) {
           const stock = variant && variant.available ? this.variantStock[variant.id] : null;
-          stockRow.hidden = typeof stock !== "number";
+          stockRow.hidden = typeof stock !== "string";
           const stockEl = this.querySelector("[data-stock]");
-          if (stockEl) stockEl.textContent = typeof stock === "number" ? String(stock) : "";
+          if (stockEl) stockEl.textContent = typeof stock === "string" ? stock : "";
         }
       }
 

@@ -125,7 +125,7 @@
   {%- endcomment -%}
   {%- if settings.show_stock and shop.show_prices -%}
     {%- if product.available and product.inventory_quantity != nil -%}
-      <p data-card-inventory class="mt-1 text-xs text-[#15803D] tabular-nums"><span class="font-semibold">{{ product.inventory_quantity }}</span> en stock</p>
+      <p data-card-inventory class="mt-1 text-xs text-[#15803D] tabular-nums"><span class="font-semibold">{%- render 'stock-quantity', quantity: product.inventory_quantity -%}</span> en stock</p>
     {%- else -%}
       <p aria-hidden="true" class="mt-1 text-xs">&nbsp;</p>
     {%- endif -%}
