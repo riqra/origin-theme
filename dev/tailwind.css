@@ -107,3 +107,16 @@
     display: none;
   }
 }
+
+/* Safari on iPhone zooms the page into a focused field with text under 16px and
+   leaves it zoomed. Unlayered so it beats text-sm on the field; fields that are
+   larger already keep their size, and so do placeholders, so none gets cut. */
+@media (pointer: coarse) {
+  :is(input, select, textarea).text-sm {
+    font-size: var(--text-base);
+
+    &::placeholder {
+      font-size: var(--text-sm);
+    }
+  }
+}
