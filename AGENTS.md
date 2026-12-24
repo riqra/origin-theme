@@ -14,6 +14,7 @@ objetos y tipos de setting, y con las diferencias que se listan abajo.
 config/settings_schema.json     settings globales; la entrada theme_info es obligatoria
 config/settings_data.json       valores de esos settings (opcional)
 templates/{index,product,collection,search,cart,page}.json
+templates/{product,collection}.<sufijo>.json   plantillas alternativas (opcionales)
 sections/*.liquid               secciones, cada una con su {% schema %}
 sections/header-group.json      grupo de encabezado
 sections/footer-group.json      grupo de pie
@@ -29,6 +30,9 @@ La tienda rechaza un tema que rompa cualquiera de estas reglas:
   en el `{% schema %}` de cada sección.
 - Las seis plantillas y los dos grupos son obligatorios. Todas las plantillas son JSON: no hay
   plantillas `.liquid` ni `404.json`.
+- Solo `product` y `collection` admiten plantillas alternativas, como `product.ropa.json`. El sufijo
+  va en minúsculas, números y guiones, y un `name` en la raíz del archivo es el nombre que muestra
+  el admin.
 - `sections/*.liquid` y `snippets/*.liquid` se nombran en kebab-case.
 - Una sección lleva un solo `{% schema %}`; un snippet no lleva ninguno.
 - `{% render %}` solo puede nombrar un snippet que existe.
@@ -52,9 +56,9 @@ los compradores de la tienda.
 
 ## Lo que personaliza el comerciante
 
-Estos ocho archivos son también lo que el comerciante edita desde el admin:
-`templates/{index,product,collection,search,cart}.json`, `sections/{header,footer}-group.json` y
-`config/settings_data.json`. `riqra theme pull` los trae como estén en la tienda, y
+Estos archivos son también lo que el comerciante edita desde el admin:
+`templates/{index,product,collection,search,cart}.json`, las plantillas alternativas,
+`sections/{header,footer}-group.json` y `config/settings_data.json`. `riqra theme pull` los trae como estén en la tienda, y
 `riqra theme push` los reemplaza con los del repositorio. En una tienda en uso se dejan fuera del
 despliegue con `--ignore` o `.riqraignore`; no los subas por tu cuenta.
 

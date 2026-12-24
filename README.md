@@ -82,9 +82,10 @@ Para dejar archivos del tema fuera de `dev`, `push` y `pull`, lista sus rutas en
 ## Lo que personaliza el comerciante
 
 El comerciante personaliza su tienda desde el admin, y esa personalización se lee y se escribe como
-ocho archivos del tema:
+archivos del tema:
 
 - `templates/index.json`, `product.json`, `collection.json`, `search.json` y `cart.json`
+- Las plantillas alternativas de producto y de colección, como `templates/product.ropa.json`
 - `sections/header-group.json` y `sections/footer-group.json`
 - `config/settings_data.json`
 
@@ -106,7 +107,9 @@ allow-live = true
 ignore = [
   "templates/index.json",
   "templates/product.json",
+  "templates/product.*.json",
   "templates/collection.json",
+  "templates/collection.*.json",
   "templates/search.json",
   "templates/cart.json",
   "sections/header-group.json",
@@ -116,8 +119,8 @@ ignore = [
 ```
 
 `live` sube al tema publicado, `allow-live` lo permite sin preguntar, porque en CI nadie puede
-responder, e `ignore` deja fuera los ocho archivos del comerciante: el despliegue no los sube ni
-los borra.
+responder, e `ignore` deja fuera los archivos del comerciante: el despliegue no los sube ni los
+borra.
 
 En CI nadie puede autorizar un inicio de sesión, así que la CLI usa una contraseña de acceso a
 temas. Un propietario o un administrador de la tienda la crea en **Configuración › Desarrolladores
