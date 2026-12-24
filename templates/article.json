@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "article-main-1": {
+      "type": "main-article",
+      "settings": {}
+    }
+  },
+  "order": ["article-main-1"]
+}

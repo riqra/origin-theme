@@ -37,6 +37,16 @@
         next_url: paginate.next.url
       -%}
     {%- endpaginate -%}
+    {%- if search.articles.size > 0 -%}
+      <section class="w-full px-4 pb-16">
+        <h2 class="mb-4 text-xl font-semibold text-[#262626]">Del blog</h2>
+        <ul class="grid gap-3 sm:[grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+          {%- for post in search.articles -%}
+            <li class="min-w-0">{%- render 'article-card', article: post, heading_level: 3, show_image: true, show_date: true, show_excerpt: true -%}</li>
+          {%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
   </div>
 {%- endif -%}
 

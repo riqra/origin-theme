@@ -1,0 +1,6 @@
+{%- comment -%} One comment on a post. Args: comment. {%- endcomment -%}
+<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#737373]">
+  <span class="text-sm font-semibold text-[#27272A]">{{ comment.author }}</span>
+  {{ comment.created_at | time_tag: format: 'date' }}
+</p>
+<p class="mt-2 break-words text-sm leading-relaxed text-[#404040]">{{ comment.content }}</p>

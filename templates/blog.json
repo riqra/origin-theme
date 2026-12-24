@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "blog-main-1": {
+      "type": "main-blog",
+      "settings": {}
+    }
+  },
+  "order": ["blog-main-1"]
+}

@@ -1,0 +1,78 @@
+{%- comment -%}
+  A post's comments and the form to write one, while its blog takes them.
+  Args: article, sent (the reader's comment, on the page that comes back right
+  after sending it: a thank-you takes the form's place).
+{%- endcomment -%}
+<section id="comments" class="mt-10 scroll-mt-36 border-t border-[#E5E5E5] pt-8">
+  <h2 class="text-xl font-semibold text-[#27272A]">
+    {%- case article.comments_count -%}
+      {%- when 0 -%}Comentarios
+      {%- when 1 -%}1 comentario
+      {%- else -%}{{ article.comments_count }} comentarios
+    {%- endcase -%}
+  </h2>
+  {%- paginate article.comments by 20 -%}
+    {%- if article.comments.size > 0 -%}
+      <ol class="mt-2 divide-y divide-[#E5E5E5]">
+        {%- for comment in article.comments -%}
+          <li id="{{ comment.id }}" class="scroll-mt-36 py-5">{%- render 'article-comment', comment: comment -%}</li>
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+    {%- if paginate.previous or paginate.next -%}
+      <nav aria-label="Más comentarios" class="mt-2 flex justify-between gap-3">
+        {%- if paginate.previous -%}
+          <a href="{{ paginate.previous.url | escape }}#comments" class="inline-flex h-10 items-center gap-1 rounded border border-[#D4D4D4] px-4 text-sm font-semibold text-[#27272A] transition-colors hover:border-[#A3A3A3]">{% render 'icon-chevron-left' %}Anteriores</a>
+        {%- else -%}
+          <span></span>
+        {%- endif -%}
+        {%- if paginate.next -%}
+          <a href="{{ paginate.next.url | escape }}#comments" class="inline-flex h-10 items-center gap-1 rounded border border-[#D4D4D4] px-4 text-sm font-semibold text-[#27272A] transition-colors hover:border-[#A3A3A3]">Siguientes{% render 'icon-chevron-right' %}</a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+
+  {%- form 'new_comment', article, class: 'mt-6 scroll-mt-36' -%}
+    {%- if form.posted_successfully? -%}
+      <div role="status" class="rounded bg-[#F0FDF4] px-4 py-3 text-sm font-semibold text-[#15803D]">
+        {%- if sent.status == 'published' -%}
+          ¡Gracias! Tu comentario ya está publicado.
+        {%- else -%}
+          ¡Gracias! Tu comentario se verá aquí cuando la tienda lo apruebe.
+        {%- endif -%}
+      </div>
+      {%- if sent.status != 'published' -%}
+        <div class="mt-4 rounded border border-[#E5E5E5] p-4">{%- render 'article-comment', comment: sent -%}</div>
+      {%- endif -%}
+    {%- else -%}
+      {%- assign errors = form.errors -%}
+      {%- assign input = 'mt-2 block w-full rounded border border-[#D4D4D4] px-3 py-2.5 text-sm text-[#27272A] focus:border-(--o-brand-primary) focus:outline-none focus:ring-1 focus:ring-(--o-brand-primary) aria-invalid:border-[#C0392B]' -%}
+      <h3 class="text-base font-semibold text-[#27272A]">Deja un comentario</h3>
+      {%- if errors contains 'form' -%}
+        <p role="alert" class="mt-3 text-sm font-medium text-[#C0392B]">{{ errors.messages.form }}</p>
+      {%- endif -%}
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="comment-author" class="text-sm font-semibold text-[#27272A]">Nombre</label>
+          <input id="comment-author" type="text" name="comment[author]" value="{{ form.author }}" required maxlength="80" autocomplete="name" {% if errors contains 'author' %}aria-invalid="true" aria-describedby="comment-author-error"{% endif %} class="{{ input }}">
+          {%- if errors contains 'author' -%}<p id="comment-author-error" class="mt-1 text-sm text-[#C0392B]">{{ errors.messages.author }}</p>{%- endif -%}
+        </div>
+        <div>
+          <label for="comment-email" class="text-sm font-semibold text-[#27272A]">Correo <span class="font-normal text-[#737373]">(no se publica)</span></label>
+          <input id="comment-email" type="email" name="comment[email]" value="{{ form.email }}" required maxlength="254" autocomplete="email" {% if errors contains 'email' %}aria-invalid="true" aria-describedby="comment-email-error"{% endif %} class="{{ input }}">
+          {%- if errors contains 'email' -%}<p id="comment-email-error" class="mt-1 text-sm text-[#C0392B]">{{ errors.messages.email }}</p>{%- endif -%}
+        </div>
+      </div>
+      <div class="mt-4">
+        <label for="comment-body" class="text-sm font-semibold text-[#27272A]">Comentario</label>
+        <textarea id="comment-body" name="comment[body]" rows="5" required maxlength="2000" {% if errors contains 'body' %}aria-invalid="true" aria-describedby="comment-body-error"{% endif %} class="{{ input }}">{{ form.body }}</textarea>
+        {%- if errors contains 'body' -%}<p id="comment-body-error" class="mt-1 text-sm text-[#C0392B]">{{ errors.messages.body }}</p>{%- endif -%}
+      </div>
+      <button type="submit" class="mt-5 inline-flex h-11 items-center rounded bg-(--o-brand-secondary) px-8 text-sm font-semibold text-(--o-on-secondary) transition-opacity hover:opacity-90">Enviar comentario</button>
+      {%- if article.moderated? -%}
+        <p class="mt-3 text-sm text-[#737373]">Se verá aquí cuando la tienda lo apruebe.</p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endform -%}
+</section>

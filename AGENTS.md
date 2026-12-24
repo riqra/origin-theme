@@ -14,6 +14,7 @@ objetos y tipos de setting, y con las diferencias que se listan abajo.
 config/settings_schema.json     settings globales; la entrada theme_info es obligatoria
 config/settings_data.json       valores de esos settings (opcional)
 templates/{index,product,collection,search,cart,page}.json
+templates/{blog,article}.json   lista de entradas del blog y cada entrada (opcionales)
 templates/{product,collection}.<sufijo>.json   plantillas alternativas (opcionales)
 sections/*.liquid               secciones, cada una con su {% schema %}
 sections/header-group.json      grupo de encabezado
@@ -57,7 +58,7 @@ los compradores de la tienda.
 ## Lo que personaliza el comerciante
 
 Estos archivos son también lo que el comerciante edita desde el admin:
-`templates/{index,product,collection,search,cart}.json`, las plantillas alternativas,
+`templates/{index,product,collection,search,cart,blog,article}.json`, las plantillas alternativas,
 `sections/{header,footer}-group.json` y `config/settings_data.json`. `riqra theme pull` los trae como estén en la tienda, y
 `riqra theme push` los reemplaza con los del repositorio. En una tienda en uso se dejan fuera del
 despliegue con `--ignore` o `.riqraignore`; no los subas por tu cuenta.
@@ -89,8 +90,8 @@ El núcleo de Liquid está completo: `if`, `unless`, `case`, `for`, `assign`, `c
 números, `date` y `json`. Las tablas listan lo que el dialecto agrega y lo que no existe.
 
 - Etiquetas que agrega: `{% schema %}`, `{% form %}`, `{% paginate %}`, `{% style %}`, `{% stylesheet %}`, `{% javascript %}`, `{% section %}`, `{% sections %}`.
-- Filtros que agrega: `asset_url`, `image_url`, `image_tag`, `stylesheet_tag`, `script_tag`, `link_to`, `handleize`, `money`, `money_with_currency`, `money_without_trailing_zeros`, `color_darken`, `color_lighten`, `escape`.
-- Objetos: `shop`, `settings`, `cart`, `collections`, `categories`, `linklists`, `suggested_products`, `favorites`, `shopping_locations`, `request`, `routes`, `template`, `section`, `block`, `product`, `collection`, `search`, `page`, `paginate`, `breadcrumbs`.
+- Filtros que agrega: `asset_url`, `image_url`, `image_tag`, `stylesheet_tag`, `script_tag`, `link_to`, `handleize`, `money`, `money_with_currency`, `money_without_trailing_zeros`, `color_darken`, `color_lighten`, `time_tag`, `link_to_tag`, `link_to_add_tag`, `link_to_remove_tag`, `highlight_active_tag`, `default_errors`, `escape`.
+- Objetos: `shop`, `settings`, `cart`, `collections`, `categories`, `blogs`, `articles`, `current_tags`, `linklists`, `suggested_products`, `favorites`, `shopping_locations`, `request`, `routes`, `template`, `section`, `block`, `product`, `collection`, `search`, `page`, `blog`, `article`, `comment`, `form`, `paginate`, `breadcrumbs`.
 
 | No existe | En su lugar |
 | --- | --- |

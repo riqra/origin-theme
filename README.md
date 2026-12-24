@@ -84,7 +84,8 @@ Para dejar archivos del tema fuera de `dev`, `push` y `pull`, lista sus rutas en
 El comerciante personaliza su tienda desde el admin, y esa personalización se lee y se escribe como
 archivos del tema:
 
-- `templates/index.json`, `product.json`, `collection.json`, `search.json` y `cart.json`
+- `templates/index.json`, `product.json`, `collection.json`, `search.json`, `cart.json`,
+  `blog.json` y `article.json`
 - Las plantillas alternativas de producto y de colección, como `templates/product.ropa.json`
 - `sections/header-group.json` y `sections/footer-group.json`
 - `config/settings_data.json`
@@ -112,6 +113,8 @@ ignore = [
   "templates/collection.*.json",
   "templates/search.json",
   "templates/cart.json",
+  "templates/blog.json",
+  "templates/article.json",
   "sections/header-group.json",
   "sections/footer-group.json",
   "config/settings_data.json",

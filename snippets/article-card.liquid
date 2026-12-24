@@ -1,0 +1,53 @@
+{%- comment -%}
+  A blog post as a card: in its blog, in the home section and among the search
+  results. Args: article, show_image, show_date, show_author, show_excerpt,
+  heading_level (2 or 3, by what the page puts above it), wide (the card that
+  opens a blog, beside its picture from lg up).
+{%- endcomment -%}
+{%- assign level = heading_level | default: 3 -%}
+{%- assign img = article.image -%}
+{%- if show_excerpt -%}
+  {%- assign summary = article.excerpt -%}
+  {%- if summary == blank -%}
+    {%- comment -%} Without one, the first paragraph that says something, past any heading or picture. {%- endcomment -%}
+    {%- assign summary = article.content | strip_html | strip -%}
+    {%- assign pieces = article.content | split: '</p>' -%}
+    {%- for piece in pieces -%}
+      {%- if piece contains '<p' -%}
+        {%- assign paragraph = piece | split: '<p' | last | prepend: '<p' | strip_html | strip -%}
+        {%- if paragraph != blank -%}
+          {%- assign summary = paragraph -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+<article class="group relative flex h-full flex-col overflow-hidden rounded border border-[#E5E5E5] bg-white transition-shadow hover:shadow-md {% if wide %}lg:flex-row{% endif %}">
+  {%- if show_image -%}
+    <div class="shrink-0 overflow-hidden {% if wide %}max-lg:aspect-[3/2] lg:aspect-video lg:w-3/5{% else %}aspect-[3/2]{% endif %} {% unless img %}max-sm:hidden{% endunless %}">
+      {%- if img -%}
+        <img src="{{ img | image_url: width: 960, quality: 85, format: 'auto' }}" srcset="{{ img | image_url: width: 480, quality: 85, format: 'auto' }} 480w, {{ img | image_url: width: 720, quality: 85, format: 'auto' }} 720w, {{ img | image_url: width: 960, quality: 85, format: 'auto' }} 960w{% if wide %}, {{ img | image_url: width: 1600, quality: 85, format: 'auto' }} 1600w{% endif %}" sizes="{% if wide %}(min-width: 1024px) 60vw, 100vw{% else %}(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw{% endif %}" width="{{ img.width }}" height="{{ img.height }}" alt="{% if img.alt != article.title %}{{ img.alt | escape }}{% endif %}" {% if wide %}fetchpriority="high"{% else %}loading="lazy"{% endif %} class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+      {%- else -%}
+        <div class="flex h-full w-full items-center justify-center" style="background-color: color-mix(in srgb, var(--o-brand-primary) 8%, #fff); color: color-mix(in srgb, var(--o-brand-primary) 45%, #fff);">
+          {%- render 'icon-article', class: 'h-12 w-12' -%}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  <div class="flex flex-1 flex-col p-4 {% if wide %}lg:justify-center lg:p-10{% endif %}">
+    {%- assign byline = '' -%}
+    {%- if show_author and article.author != blank -%}{%- assign byline = article.author -%}{%- endif -%}
+    {%- if show_date or byline != blank -%}
+      <p class="mb-2 text-xs text-[#737373]">
+        {%- if show_date -%}{{ article.published_at | time_tag: format: 'date' }}{%- endif -%}
+        {%- if show_date and byline != blank %} · {% endif -%}
+        {{- byline | escape -}}
+      </p>
+    {%- endif -%}
+    <h{{ level }} class="break-words font-semibold text-[#27272A] {% if wide %}text-xl sm:text-2xl lg:text-[28px] lg:leading-9{% else %}text-base leading-snug sm:text-lg sm:leading-snug{% endif %}"><a href="{{ article.url }}" class="after:absolute after:inset-0 after:content-[''] group-hover:underline">{{ article.title | escape }}</a></h{{ level }}>
+    {%- if summary != blank -%}
+      <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-[#525252] {% if wide %}lg:mt-4 lg:text-base lg:leading-7{% endif %}">{{ summary | truncatewords: 45 }}</p>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,82 @@
+{%- comment -%}
+  A blog, or its posts with the tags in the address: the title, the tags to
+  filter by and the posts, newest first. The latest one opens the blog as a wide
+  card, on its first page and without a tag.
+{%- endcomment -%}
+{%- if blog -%}
+{%- assign s = section.settings -%}
+{%- assign pill = 'inline-flex h-10 items-center rounded-full border border-[#E5E5E5] bg-white px-4 text-sm text-[#404040] transition-colors hover:border-(--o-brand-primary) aria-[current=page]:border-(--o-brand-primary) aria-[current=page]:bg-(--o-brand-primary) aria-[current=page]:text-(--o-on-primary)' -%}
+<section class="w-full bg-[#F5F5F5] px-4 pt-6 pb-16" style="{% render 'brand-css-vars' %} font-family: var(--theme-body-font, 'Open Sans', ui-sans-serif, system-ui, sans-serif);">
+  {%- if current_tags -%}
+    <a href="{{ blog.url }}" class="mb-2 inline-flex items-center gap-1 text-sm font-semibold hover:underline" style="color: var(--o-brand-primary);">{% render 'icon-chevron-left' %}{{ blog.title | escape }}</a>
+    <h1 class="break-words text-[22px] font-semibold text-[#27272A] sm:text-[28px]">{{ current_tags | join: ' + ' | escape }}</h1>
+  {%- else -%}
+    <h1 class="{% if s.show_title %}break-words text-[22px] font-semibold text-[#27272A] sm:text-[28px]{% else %}sr-only{% endif %}">{{ blog.title | escape }}</h1>
+  {%- endif -%}
+
+  {%- if s.show_tags and blog.all_tags.size > 0 -%}
+    {%- assign tags = blog.all_tags -%}
+    {%- if tags.size > 12 -%}
+      {%- comment -%} The most used. Reversed on both sides of the sort, ties stay in alphabetical order. {%- endcomment -%}
+      {%- assign tags = tags | reverse | sort: 'total_count' | reverse | slice: 0, 12 -%}
+    {%- endif -%}
+    <nav aria-label="Etiquetas" class="mt-4 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none]">
+      <ul class="flex gap-2 max-sm:w-max sm:flex-wrap">
+        <li><a href="{{ blog.url }}" {% unless current_tags %}aria-current="page"{% endunless %} class="{{ pill }}">Todo</a></li>
+        {%- for tag in tags -%}
+          <li><a href="{{ blog.url }}/tagged/{{ tag | handleize }}" {% if current_tags contains tag %}aria-current="page"{% endif %} class="{{ pill }}">{{ tag | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
+
+  {%- paginate blog.articles by 12 -%}
+    {%- if blog.articles.size == 0 -%}
+      <p class="mt-6 rounded border border-dashed border-[#D4D4D4] px-4 py-16 text-center text-sm text-[#737373]">Todavía no hay publicaciones.</p>
+    {%- else -%}
+      {%- assign open_wide = false -%}
+      {%- if s.feature_latest and blog.articles.size > 1 -%}
+        {%- unless current_tags or paginate.previous -%}{%- assign open_wide = true -%}{%- endunless -%}
+      {%- endif -%}
+      <ul class="mt-6 grid gap-3 sm:[grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+        {%- for post in blog.articles -%}
+          {%- assign wide = false -%}
+          {%- if open_wide and forloop.first -%}{%- assign wide = true -%}{%- endif -%}
+          <li class="min-w-0 {% if wide %}sm:col-span-full{% endif %}">
+            {%- render 'article-card', article: post, wide: wide, heading_level: 2, show_image: s.show_image, show_date: s.show_date, show_author: s.show_author, show_excerpt: s.show_excerpt -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if paginate.previous or paginate.next -%}
+      <nav aria-label="Páginas" class="mt-8 flex justify-between gap-3">
+        {%- if paginate.previous -%}
+          <a href="{{ paginate.previous.url | escape }}" class="inline-flex h-11 items-center gap-1 rounded border border-(--o-brand-primary) bg-white px-6 text-sm font-semibold text-[#262626] transition-colors hover:bg-[#FAFAFA]">{% render 'icon-chevron-left' %}Más recientes</a>
+        {%- else -%}
+          <span></span>
+        {%- endif -%}
+        {%- if paginate.next -%}
+          <a href="{{ paginate.next.url | escape }}" class="inline-flex h-11 items-center gap-1 rounded border border-(--o-brand-primary) bg-white px-6 text-sm font-semibold text-[#262626] transition-colors hover:bg-[#FAFAFA]">Más antiguas{% render 'icon-chevron-right' %}</a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog",
+  "enabled_on": { "templates": ["blog"] },
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "show_title", "label": "Mostrar título", "default": true },
+    { "type": "checkbox", "id": "show_tags", "label": "Mostrar etiquetas", "default": true },
+    { "type": "checkbox", "id": "feature_latest", "label": "Destacar la entrada más reciente", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "Mostrar imagen", "default": true },
+    { "type": "checkbox", "id": "show_date", "label": "Mostrar fecha", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Mostrar autor", "default": false },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Mostrar extracto", "default": true }
+  ]
+}
+{% endschema %}
