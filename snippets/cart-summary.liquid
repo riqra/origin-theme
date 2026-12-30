@@ -79,19 +79,23 @@
   lowering its quantity, a line the buyer's chosen location doesn't
   sell only by removing it (buyer-selected-locations spec). A line
   off its order quantity rule (the rule changed after it was added)
-  is fixed by moving its quantity onto the rule. An unavailable line is
-  only fixed by removing it; checkout itself refuses it and sends the
-  buyer straight back here.
+  is fixed by moving its quantity onto the rule. A pack the customer
+  built with a pick that ran out is fixed by picking another. An
+  unavailable line is only fixed by removing it; checkout itself refuses
+  it and sends the buyer straight back here.
 {%- endcomment -%}
 {%- assign has_unavailable = false -%}
 {%- assign has_insufficient_stock = false -%}
 {%- assign has_unsold_at_location = false -%}
+{%- assign has_sold_out_pick = false -%}
 {%- assign has_invalid_quantity = false -%}
 {%- for item in cart.items -%}
   {%- if item.available == false -%}
     {%- assign has_unavailable = true -%}
   {%- elsif item.stock.not_sold_at_location -%}
     {%- assign has_unsold_at_location = true -%}
+  {%- elsif item.stock.insufficient and item.picks and item.stock.available == 0 -%}
+    {%- assign has_sold_out_pick = true -%}
   {%- elsif item.stock.insufficient -%}
     {%- assign has_insufficient_stock = true -%}
   {%- elsif item.quantity_rule_valid == false -%}
@@ -108,6 +112,9 @@
 {%- elsif has_unsold_at_location -%}
   {%- assign checkout_blocked = true -%}
   {%- assign checkout_hint = 'Quita los productos que esta ubicación no vende para continuar.' -%}
+{%- elsif has_sold_out_pick -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = 'Cambia lo que se agotó en tu pack para continuar.' -%}
 {%- elsif has_insufficient_stock -%}
   {%- assign checkout_blocked = true -%}
   {%- assign checkout_hint = 'Ajusta las cantidades sin stock para continuar.' -%}

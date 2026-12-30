@@ -11,7 +11,12 @@
 
   <div class="flex min-w-0 flex-col gap-1">
     <a href="{{ item.url | escape }}" class="line-clamp-2 font-medium text-[#262626] hover:underline">{{ item.title | escape }}</a>
-    {%- if item.variant_title != blank -%}
+    {%- if item.picks -%}
+      {%- for pick in item.picks -%}
+        <span class="text-xs text-[#525252]">{{ pick | escape }}</span>
+      {%- endfor -%}
+      <a href="{{ item.url | escape }}" class="self-start text-xs text-[#525252] underline">Cambiar opciones</a>
+    {%- elsif item.variant_title != blank -%}
       <span class="text-xs text-[#A3A3A3]">{{ item.variant_title | escape }}</span>
     {%- endif -%}
     {%- if item.sku != blank -%}
