@@ -90,7 +90,7 @@ El núcleo de Liquid está completo: `if`, `unless`, `case`, `for`, `assign`, `c
 números, `date` y `json`. Las tablas listan lo que el dialecto agrega y lo que no existe.
 
 - Etiquetas que agrega: `{% schema %}`, `{% form %}`, `{% paginate %}`, `{% style %}`, `{% stylesheet %}`, `{% javascript %}`, `{% section %}`, `{% sections %}`.
-- Filtros que agrega: `asset_url`, `image_url`, `image_tag`, `stylesheet_tag`, `script_tag`, `link_to`, `handleize`, `money`, `money_with_currency`, `money_without_trailing_zeros`, `color_darken`, `color_lighten`, `time_tag`, `link_to_tag`, `link_to_add_tag`, `link_to_remove_tag`, `highlight_active_tag`, `default_errors`, `escape`.
+- Filtros que agrega: `asset_url`, `image_url`, `image_tag`, `stylesheet_tag`, `script_tag`, `link_to`, `handleize`, `money`, `money_with_currency`, `money_without_trailing_zeros`, `points`, `color_darken`, `color_lighten`, `time_tag`, `link_to_tag`, `link_to_add_tag`, `link_to_remove_tag`, `highlight_active_tag`, `default_errors`, `escape`.
 - Objetos: `shop`, `settings`, `cart`, `collections`, `categories`, `blogs`, `articles`, `current_tags`, `linklists`, `suggested_products`, `favorites`, `shopping_locations`, `request`, `routes`, `template`, `section`, `block`, `product`, `collection`, `search`, `page`, `blog`, `article`, `comment`, `form`, `paginate`, `breadcrumbs`.
 
 | No existe | En su lugar |
