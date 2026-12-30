@@ -104,7 +104,10 @@
 {%- endfor -%}
 {%- assign checkout_blocked = false -%}
 {%- assign checkout_hint = '' -%}
-{%- if cart.quotation and cart.quotation.valid == false -%}
+{%- if shop.order_pause_notice -%}
+  {%- assign checkout_blocked = true -%}
+  {%- assign checkout_hint = shop.order_pause_notice | escape -%}
+{%- elsif cart.quotation and cart.quotation.valid == false -%}
   {%- assign checkout_blocked = true -%}
 {%- elsif has_unavailable -%}
   {%- assign checkout_blocked = true -%}
@@ -125,7 +128,7 @@
 {%- if checkout_blocked -%}
   <span aria-disabled="true" class="mt-6 flex h-12 w-full cursor-not-allowed items-center justify-center rounded bg-(--o-brand-primary) text-base font-medium text-(--o-on-primary) opacity-50">Finalizar compra</span>
   {%- if checkout_hint != blank -%}
-    <p class="mt-2 text-center text-xs text-[#C0392B]">{{ checkout_hint }}</p>
+    <p class="mt-2 text-center text-xs break-words{% unless shop.order_pause_notice %} text-[#C0392B]{% endunless %}">{{ checkout_hint }}</p>
   {%- endif -%}
 {%- elsif cart.minimum_order and cart.minimum_order.met == false -%}
   <p class="mt-4 rounded bg-[#FDECEA] px-4 py-3 text-sm text-[#C0392B]">El pedido mínimo es {{ cart.minimum_order.amount | money }}. Agrega {{ cart.minimum_order.shortfall | money }} más para continuar.</p>
