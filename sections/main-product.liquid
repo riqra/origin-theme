@@ -156,6 +156,18 @@
             </div>
             {%- render 'tax-label', tax: product.tax, class: 'text-sm text-[#737373]' -%}
             <p data-price-unavailable {% unless show_unavailable %}hidden{% endunless %} class="text-sm text-[#737373]">Precio no disponible</p>
+            {%- comment -%}
+              data-riqra-points tells the platform the page already says what the
+              product gives, so it doesn't draw a line of its own.
+            {%- endcomment -%}
+            {%- if product.points_max != nil -%}
+              {%- assign given_points = product.points_min -%}
+              {%- if sel -%}{%- assign given_points = sel.points -%}{%- endif -%}
+              <p data-riqra-points {% unless given_points > 0 %}hidden{% endunless %} class="mt-2 flex items-center gap-1.5 text-sm font-medium text-[#27272A]">
+                {%- render 'icon-points', class: 'text-(--o-brand-secondary)' -%}
+                <span data-points-text>Gana {% if sel == nil and product.points_min != product.points_max %}desde {% endif %}{{ given_points | points }}</span>
+              </p>
+            {%- endif -%}
             {%- render 'price-tiers', variants: product.variants, variant_id: sel.id, title: product.title, class: 'mt-2 text-sm' -%}
           </div>
 

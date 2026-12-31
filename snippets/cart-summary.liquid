@@ -72,6 +72,12 @@
     Impuestos y envío se calculan al finalizar la compra.
   {%- endif -%}
 </p>
+{%- if cart.points != nil -%}
+  <p data-riqra-points {% unless cart.points > 0 %}hidden{% endunless %} class="mt-3 flex items-center gap-1.5 text-sm font-medium text-[#262626]">
+    {%- render 'icon-points', class: 'text-(--o-brand-primary)' -%}
+    <span>Ganas {{ cart.points | points }} con esta compra</span>
+  </p>
+{%- endif -%}
 
 {%- comment -%}
   Stock-flagged lines block checkout (storefront-cart spec §5.3), for

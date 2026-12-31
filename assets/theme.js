@@ -98,6 +98,10 @@
     return Math.floor(Math.min(...bounds) / rule.increment) * rule.increment;
   }
 
+  // "1 punto", "1,250 puntos": mirrors formatPoints in @riqra/shared.
+  const formatPoints = (points, locale) =>
+    `${new Intl.NumberFormat(locale).format(points)} ${points === 1 ? "punto" : "puntos"}`;
+
   // Legacy counters explained why a stepper stops: "Mínimo N" while the
   // line sits at the floor ("+" jumped straight there, "−" removes it),
   // "Máximo N" once it reaches the ceiling.
@@ -732,6 +736,8 @@
         (variant && displayPrice == null) || (!variant && !rangeAvailable),
       );
 
+      this.renderPoints(variant, tier);
+
       // Hidden prices ship no variant data, so the server-rendered rows stand.
       if (this.variants.length > 0) {
         const skuRow = this.querySelector("[data-sku-row]");
@@ -782,6 +788,21 @@
         limitHint.textContent = quantityLimitHint(rule, this.quantity);
         limitHint.hidden = limitHint.textContent === "";
       }
+    }
+
+    // The server's text is for the whole product. A chosen option says its own,
+    // at the price its quantity reaches.
+    renderPoints(variant, tier) {
+      const row = this.querySelector("[data-riqra-points]");
+      const text = row?.querySelector("[data-points-text]");
+      if (!text) return;
+      this.productPoints ??= { text: text.textContent, hidden: row.hidden };
+      const points = variant ? ((tier ? tier.points : null) ?? variant.points ?? 0) : null;
+      text.textContent =
+        points === null
+          ? this.productPoints.text
+          : `Gana ${formatPoints(points, this.dataset.moneyLocale || "es-PE")}`;
+      row.hidden = points === null ? this.productPoints.hidden : points <= 0;
     }
 
     renderError() {
