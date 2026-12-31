@@ -17,7 +17,7 @@
       {%- endfor -%}
       <a href="{{ item.url | escape }}" class="self-start text-xs text-[#525252] underline">Cambiar opciones</a>
     {%- elsif item.variant_title != blank -%}
-      <span class="text-xs text-[#A3A3A3]">{{ item.variant_title | escape }}</span>
+      <span class="text-xs {% if item.subscription_days %}text-[#525252]{% else %}text-[#A3A3A3]{% endif %}">{{ item.variant_title | escape }}</span>
     {%- endif -%}
     {%- if item.sku != blank -%}
       <span class="text-xs text-[#A3A3A3]">{{ item.sku | escape }}</span>

@@ -188,6 +188,14 @@
           {%- endif -%}
 
           {%- comment -%}
+            Buying it once or by subscription: the platform draws the choice and
+            hides #origin-buy-once while the shopper subscribes.
+          {%- endcomment -%}
+          {%- if product.subscription -%}
+            <div class="mt-6 max-w-md [--riqra-subscribe-accent:var(--o-brand-secondary)] [--riqra-subscribe-on-accent:var(--o-on-secondary)]">{{ product | subscription_options: variant_id: sel.id, one_time: 'origin-buy-once' }}</div>
+          {%- endif -%}
+          <div id="origin-buy-once">
+          {%- comment -%}
             The stepper IS the cart line: it starts empty because the page is
             shared across shoppers, and the runtime fills it from the cart. An
             unavailable selection replaces it with a persistent stock state.
@@ -208,6 +216,7 @@
             <p data-select-hint {% if out_of_stock %}hidden{% endif %} class="mt-2 text-xs text-[#A3A3A3]">Elige una opción para agregar al carrito.</p>
           {%- endif -%}
           <p data-add-error aria-live="polite" hidden class="mt-3 text-sm font-medium text-[#C0392B]"></p>
+          </div>
           {%- else -%}
           <div class="mt-6">
             <a href="{{ routes.account_login_url }}" class="inline-flex h-11 items-center rounded bg-(--o-brand-secondary) px-10 text-base font-semibold text-(--o-on-secondary) transition-opacity hover:opacity-90">Ver precio</a>

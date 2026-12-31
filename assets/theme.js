@@ -555,6 +555,7 @@
           this.renderVariant();
         });
       }
+      this.querySelector("riqra-subscribe")?.addEventListener("change", () => this.renderVariant());
       this.querySelector("[data-qty-minus]")?.addEventListener("click", () => this.step(-1));
       this.querySelector("[data-qty-plus]")?.addEventListener("click", () => this.step(1));
       const quantityInput = this.querySelector("[data-qty-input]");
@@ -706,6 +707,7 @@
     renderVariant() {
       this.renderGallery();
       const variant = this.selected;
+      this.querySelector("riqra-subscribe")?.setAttribute("variant-id", variant ? variant.id : "");
       const show = (el, on) => {
         if (el) el.hidden = !on;
       };
@@ -790,19 +792,27 @@
       }
     }
 
-    // The server's text is for the whole product. A chosen option says its own,
-    // at the price its quantity reaches.
+    // The server's text is for the whole product, bought once. A chosen option
+    // says its own, at the price its quantity reaches. Subscribing can cost
+    // less, so whoever picks it reads what that price gives.
     renderPoints(variant, tier) {
       const row = this.querySelector("[data-riqra-points]");
       const text = row?.querySelector("[data-points-text]");
       if (!text) return;
       this.productPoints ??= { text: text.textContent, hidden: row.hidden };
-      const points = variant ? ((tier ? tier.points : null) ?? variant.points ?? 0) : null;
-      text.textContent =
-        points === null
-          ? this.productPoints.text
-          : `Gana ${formatPoints(points, this.dataset.moneyLocale || "es-PE")}`;
-      row.hidden = points === null ? this.productPoints.hidden : points <= 0;
+      const subscribing = this.querySelector('riqra-subscribe input[value="subscribed"]:checked');
+      if (!variant && !subscribing) {
+        text.textContent = this.productPoints.text;
+        row.hidden = this.productPoints.hidden;
+        return;
+      }
+      const given = subscribing
+        ? (variant ? [variant] : this.variants).flatMap((each) => each.subscription_points ?? [])
+        : [(tier ? tier.points : null) ?? variant.points ?? 0];
+      const least = given.length > 0 ? Math.min(...given) : 0;
+      const from = given.some((points) => points > least) ? "desde " : "";
+      text.textContent = `Gana ${from}${formatPoints(least, this.dataset.moneyLocale || "es-PE")}`;
+      row.hidden = least <= 0;
     }
 
     renderError() {
